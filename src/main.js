@@ -1,4 +1,7 @@
 import './assets/css/main.css';
+import '@fontsource-variable/jetbrains-mono';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/geist-mono';
 
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';

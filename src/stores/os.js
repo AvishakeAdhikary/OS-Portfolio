@@ -1,6 +1,14 @@
 import { defineStore } from 'pinia';
+import { isReduced, useKey } from '@/lib/settings';
+import { name } from '@/knowledge';
 
-const STORAGE_KEY = 'avishake-os::settings';
+// One settings record, shared with the design-language kit (lib/settings.js reads motion and crt
+// from it; the head script in index.html applies them before the first paint).
+export const STORAGE_KEY = 'avishake-os::settings';
+useKey(STORAGE_KEY);
+// The design language's signal red (design-language/tokens): the default accent. The accent
+// picker still offers other colors; every accent-derived shade follows the chosen one.
+export const DEFAULT_ACCENT = '#fb2c36';
 
 function loadSettings() {
   try {
@@ -23,14 +31,17 @@ export const useOsStore = defineStore('os', {
       now: new Date(),
       isGuest: false,
       _shutdownRedirect: null,
-      username: 'Avishake Adhikary',
+      username: name,
       wallpaperIndex: saved.wallpaperIndex ?? 0,
       theme: saved.theme ?? 'dark',
-      accent: saved.accent ?? '#6c8cff',
+      accent: saved.accent ?? DEFAULT_ACCENT,
       volume: saved.volume ?? 0.7,
       muted: saved.muted ?? false,
       brightness: saved.brightness ?? 1,
-      reduceMotion: saved.reduceMotion ?? false,
+      // Motion is Full by default (design language); "system" follows the OS, "reduced" is off.
+      // Older saves stored a reduceMotion boolean.
+      motion: ['full', 'system', 'reduced'].includes(saved.motion) ? saved.motion : saved.reduceMotion ? 'reduced' : 'full',
+      crt: saved.crt ?? true,
       notifications: [],
       contextMenu: null,
       startMenuOpen: false,
@@ -62,7 +73,7 @@ export const useOsStore = defineStore('os', {
     },
     signIn({ guest = false } = {}) {
       this.isGuest = guest;
-      this.username = guest ? 'Guest' : 'Avishake Adhikary';
+      this.username = guest ? 'Guest' : name;
       this.setPhase('desktop');
     },
     signOut() {
@@ -106,14 +117,24 @@ export const useOsStore = defineStore('os', {
       this.brightness = Math.max(0.3, Math.min(1, b));
       this.persist();
     },
-    setReduceMotion(v) {
-      this.reduceMotion = v;
+    setMotion(v) {
+      this.motion = v;
+      this.applyTheme();
+      this.persist();
+    },
+    setCrt(on) {
+      this.crt = on;
+      this.applyTheme();
       this.persist();
     },
     applyTheme() {
-      document.documentElement.dataset.theme = this.theme;
-      document.documentElement.style.setProperty('--accent', this.accent);
-      document.documentElement.style.setProperty('--accent-strong', this.accent);
+      const d = document.documentElement;
+      d.dataset.theme = this.theme;
+      d.style.setProperty('--accent', this.accent);
+      const reduced = isReduced({ motion: this.motion });
+      d.dataset.motion = reduced ? 'reduced' : 'full';
+      d.classList.toggle('js', !reduced);
+      d.dataset.crt = this.crt ? 'on' : 'off';
     },
     persist() {
       try {
@@ -124,7 +145,8 @@ export const useOsStore = defineStore('os', {
           volume: this.volume,
           muted: this.muted,
           brightness: this.brightness,
-          reduceMotion: this.reduceMotion,
+          motion: this.motion,
+          crt: this.crt,
         };
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       } catch {

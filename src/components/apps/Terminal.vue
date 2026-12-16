@@ -33,6 +33,7 @@ import { useWindowsStore } from '@/stores/windows';
 import { useOsStore } from '@/stores/os';
 import { useFsStore } from '@/stores/fs';
 import { appRegistry } from '@/apps/registry';
+import { email, headline, links, name } from '@/knowledge';
 
 const windowsStore = useWindowsStore();
 const osStore = useOsStore();
@@ -130,7 +131,7 @@ const commands = {
     return Object.values(appRegistry).map((a) => `  ${a.id.padEnd(16)}  ${a.name}`).join('\n');
   },
   whoami() {
-    return 'Avishake Adhikary · Full‑Stack Developer · ML Engineer';
+    return `${name} · ${headline}`;
   },
   date() {
     return new Date().toString();
@@ -143,11 +144,7 @@ const commands = {
     return null;
   },
   social() {
-    return `  GitHub    : https://github.com/AvishakeAdhikary
-  LinkedIn  : https://www.linkedin.com/in/avishakeadhikary/
-  Twitter   : https://twitter.com/Avhishek007
-  YouTube   : https://www.youtube.com/@avishakeadhikary
-  Email     : avhishe.adhikary11@gmail.com`;
+    return [...links.map((l) => `  ${l.label.padEnd(10)}: ${l.url}`), `  ${'Email'.padEnd(10)}: ${email}`].join('\n');
   },
   neofetch() {
     const ua = navigator.userAgent;
@@ -243,9 +240,9 @@ onMounted(() => {
 <style scoped>
 .term {
   height: 100%;
-  background: #06070d;
-  color: #c8d6ff;
-  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, 'Courier New', monospace;
+  background: #080606;
+  color: #d9cfce;
+  font-family: var(--font-mono);
   font-size: 13px;
   padding: 14px;
   overflow: hidden;
@@ -260,11 +257,11 @@ onMounted(() => {
   user-select: text;
 }
 .line { display: block; }
-.line.input { color: #f1f3ff; }
+.line.input { color: #f3efef; }
 .line.output pre {
   margin: 0;
   white-space: pre-wrap;
-  color: #b8c2e0;
+  color: #aca2a1;
   font: inherit;
 }
 .prompt {
@@ -287,7 +284,7 @@ onMounted(() => {
   border: none;
   outline: none;
   /* width is driven by the size attribute — no flex:1 */
-  color: #f1f3ff;
+  color: #f3efef;
   font: inherit;
   caret-color: transparent;
   padding: 0;

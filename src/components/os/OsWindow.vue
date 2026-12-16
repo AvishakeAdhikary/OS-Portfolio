@@ -13,22 +13,16 @@
       @dblclick="toggleMaximize"
     >
       <img :src="win.icon" class="t-icon" alt="" />
-      <span class="t-title">{{ win.title }}</span>
+      <span class="t-title"><span class="sig" aria-hidden="true">//</span> {{ win.title }}</span>
       <div class="t-buttons" data-allow-context>
-        <button class="t-btn min" @click.stop="windowsStore.minimize(win.id)" aria-label="Minimize">
-          <svg viewBox="0 0 12 12"><path d="M2 6h8" /></svg>
+        <button type="button" class="t-btn min" @click.stop="windowsStore.minimize(win.id)" aria-label="Minimize">
+          <UiIcon name="minimize" :size="14" />
         </button>
-        <button class="t-btn max" @click.stop="toggleMaximize" aria-label="Maximize">
-          <svg v-if="!win.maximized" viewBox="0 0 12 12"><rect x="2" y="2" width="8" height="8" /></svg>
-          <svg v-else viewBox="0 0 12 12">
-            <rect x="2" y="3.5" width="6.5" height="6.5" />
-            <rect x="3.5" y="2" width="6.5" height="6.5" fill="none" />
-          </svg>
+        <button type="button" class="t-btn max" @click.stop="toggleMaximize" :aria-label="win.maximized ? 'Restore' : 'Maximize'">
+          <UiIcon :name="win.maximized ? 'restore' : 'maximize'" :size="14" />
         </button>
-        <button class="t-btn close" @click.stop="windowsStore.close(win.id)" aria-label="Close">
-          <svg viewBox="0 0 12 12">
-            <path d="M2 2l8 8M10 2l-8 8" />
-          </svg>
+        <button type="button" class="t-btn close" @click.stop="windowsStore.close(win.id)" aria-label="Close">
+          <UiIcon name="close" :size="14" />
         </button>
       </div>
     </div>
@@ -71,6 +65,7 @@
 import { computed, defineAsyncComponent, onBeforeUnmount, ref } from 'vue';
 import { appRegistry } from '@/apps/registry';
 import { useWindowsStore } from '@/stores/windows';
+import UiIcon from './UiIcon.vue';
 
 const props = defineProps({
   win: { type: Object, required: true },
@@ -219,8 +214,9 @@ onBeforeUnmount(() => {
   box-shadow: var(--shadow-window);
   overflow: hidden;
   pointer-events: auto;
-  animation: winOpen 220ms ease;
-  transition: opacity 220ms ease, transform 220ms ease;
+  /* Opens like the design language's denoise: blurred and over-contrasted, resolving in place. */
+  animation: winOpen 280ms var(--ease-signal) both;
+  transition: opacity 220ms ease, transform 220ms var(--ease-signal), box-shadow var(--dur-base) ease, border-color var(--dur-base) ease;
 }
 .window.maximized {
   border-radius: 0;
@@ -236,15 +232,17 @@ onBeforeUnmount(() => {
   pointer-events: none;
 }
 .window.focused {
-  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--glass-border-strong);
+  border-color: color-mix(in oklab, var(--accent) 38%, var(--glass-border-strong));
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px var(--accent-faint), 0 0 28px -6px var(--accent-glow);
 }
+.window.maximized.focused { box-shadow: none; }
 .window:not(.focused) {
   filter: brightness(0.92);
 }
 
 @keyframes winOpen {
-  from { opacity: 0; transform: translateY(8px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(8px) scale(0.97); filter: blur(8px) contrast(1.4); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: none; }
 }
 
 .title-bar {
@@ -253,11 +251,25 @@ onBeforeUnmount(() => {
   height: 36px;
   padding: 0 0 0 12px;
   gap: 8px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+  position: relative;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(255, 255, 255, 0.005));
   border-bottom: 1px solid var(--glass-border);
   cursor: grab;
   flex-shrink: 0;
 }
+/* The focused window's title bar carries the signal hairline (the dock and panels use the same). */
+.title-bar::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-glow) 40%, transparent 85%);
+  opacity: 0;
+  transition: opacity var(--dur-base) ease;
+}
+.window.focused .title-bar::after { opacity: 0.8; }
 .title-bar:active {
   cursor: grabbing;
 }
@@ -267,10 +279,11 @@ onBeforeUnmount(() => {
 }
 .t-title {
   flex: 1;
+  font-family: var(--font-display);
   font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.02em;
-  color: var(--text);
+  letter-spacing: -0.01em;
+  color: var(--text-dim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -287,15 +300,10 @@ onBeforeUnmount(() => {
   color: var(--text-dim);
   transition: background 120ms ease, color 120ms ease;
 }
-.t-btn svg {
-  width: 11px;
-  height: 11px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-}
+.window.focused .t-title { color: var(--text); }
+.t-title .sig { opacity: 0.85; }
 .t-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--accent-faint);
   color: var(--text);
 }
 .t-btn.close:hover {
@@ -329,7 +337,8 @@ onBeforeUnmount(() => {
   animation: os-spin 0.9s linear infinite;
 }
 .loader-msg {
-  font-size: 12px;
+  font-family: var(--font-hud);
+  font-size: 0.68rem;
   letter-spacing: 0.18em;
   color: var(--text-dim);
   text-transform: uppercase;
@@ -343,7 +352,7 @@ onBeforeUnmount(() => {
 }
 .loader-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), #9d5dff);
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
   transition: width 120ms ease;
 }
 

@@ -3,23 +3,21 @@
     <div class="bar">
       <div class="nav-btns">
         <button type="button" :disabled="historyIdx <= 0" @click="goBack" aria-label="Back">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <UiIcon name="back" :size="16" />
         </button>
         <button type="button" :disabled="historyIdx >= history.length - 1" @click="goForward" aria-label="Forward">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <UiIcon name="forward" :size="16" />
         </button>
         <button type="button" @click="reload" aria-label="Reload">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4v6h6" stroke-linecap="round" stroke-linejoin="round" /><path d="M4 10a8 8 0 1 1 .72 3.4" stroke-linecap="round" /></svg>
+          <UiIcon name="refresh" :size="16" />
         </button>
         <button type="button" @click="goHome" aria-label="Home" title="Google">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l9-9 9 9" stroke-linecap="round" stroke-linejoin="round" /><path d="M9 21V12h6v9" stroke-linecap="round" stroke-linejoin="round" /></svg>
+          <UiIcon name="home" :size="16" />
         </button>
       </div>
 
       <form class="addr-form" @submit.prevent="go">
-        <svg class="lock-icon" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="5" y="11" width="14" height="11" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" />
-        </svg>
+        <UiIcon name="lock" :size="12" class="lock-icon" />
         <input
           v-model="address"
           type="text"
@@ -80,7 +78,7 @@
         ref="frameEl"
         :src="currentUrl"
         :title="address"
-        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox allow-presentation"
+        sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
         referrerpolicy="no-referrer"
         @load="onLoad"
         @error="onError"
@@ -91,6 +89,7 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import UiIcon from '@/components/os/UiIcon.vue';
 
 defineProps({
   url: { type: String, default: '' },

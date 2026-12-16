@@ -11,6 +11,10 @@
       <NotificationCenter />
     </template>
   </div>
+  <!-- The design language's CRT layer: scanlines and vignette over everything, never interactive.
+       Settings → System (or the quick panel) turns it off; html[data-crt=off] hides it. -->
+  <div class="crt-layer scanlines" aria-hidden="true"></div>
+  <div class="crt-layer vignette" aria-hidden="true"></div>
 </template>
 
 <script setup>

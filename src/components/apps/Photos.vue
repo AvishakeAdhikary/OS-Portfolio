@@ -35,7 +35,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 
-const photoModules = import.meta.glob('/src/assets/photos/*.{jpg,jpeg,png}', {
+const photoModules = import.meta.glob('/src/assets/photos/*.webp', {
   eager: true,
   query: '?url',
   import: 'default',

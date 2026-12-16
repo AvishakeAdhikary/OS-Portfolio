@@ -18,7 +18,7 @@ import { computed } from 'vue';
 
 defineProps({
   from: { type: String, default: 'var(--accent)' },
-  to: { type: String, default: '#9d5dff' },
+  to: { type: String, default: 'var(--accent-2)' },
   label: { type: String, default: '' },
 });
 

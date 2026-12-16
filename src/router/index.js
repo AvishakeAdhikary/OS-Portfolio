@@ -1,6 +1,7 @@
 import { createRouter, createWebHashHistory } from 'vue-router';
 
-const Desktop = () => import('@/components/os/Desktop.vue');
+// App.vue renders the Desktop directly; the routes only carry state (open app, folder path).
+import Desktop from '@/components/os/Desktop.vue';
 
 const router = createRouter({
   history: createWebHashHistory(),

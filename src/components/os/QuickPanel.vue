@@ -1,62 +1,43 @@
 <template>
-  <div class="qp glass" @click.stop>
+  <div class="qp glass" role="dialog" aria-label="Quick settings" @click.stop>
+    <p class="hud head"><span class="sig">//</span> quick settings</p>
     <div class="row tiles">
-      <button
-        class="tile"
-        :class="{ on: osStore.theme === 'dark' }"
-        @click="toggleTheme"
-      >
-        <svg v-if="osStore.theme === 'dark'" viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-          <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
-        </svg>
-        <svg v-else viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-          <circle cx="12" cy="12" r="4" />
-          <path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" />
-        </svg>
+      <button type="button" class="tile" :class="{ on: osStore.theme === 'dark' }" :aria-pressed="osStore.theme === 'dark'" @click="toggleTheme">
+        <UiIcon :name="osStore.theme === 'dark' ? 'moon' : 'brightness'" :size="20" />
         <span>{{ osStore.theme === 'dark' ? 'Dark' : 'Light' }}</span>
       </button>
-      <button class="tile on">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path :d="wifiPath" /></svg>
-        <span>Wi‑Fi</span>
-      </button>
-      <button class="tile" :class="{ on: !osStore.muted }" @click="osStore.setMuted(!osStore.muted)">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-          <path :d="osStore.muted ? mutePath : volumePath" />
-        </svg>
+      <button type="button" class="tile" :class="{ on: !osStore.muted }" :aria-pressed="!osStore.muted" @click="osStore.setMuted(!osStore.muted)">
+        <UiIcon :name="osStore.muted ? 'volume-mute' : 'volume-high'" :size="20" />
         <span>{{ osStore.muted ? 'Muted' : 'Sound' }}</span>
       </button>
-      <button class="tile" @click="openSettings">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6">
-          <circle cx="12" cy="12" r="3" />
-          <path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.5-2.4.9a7 7 0 0 0-2-1.2l-.5-2.5h-4l-.5 2.5a7 7 0 0 0-2 1.2l-2.4-.9-2 3.5 2 1.6A7 7 0 0 0 5 12a7 7 0 0 0 .1 1.2l-2 1.6 2 3.5 2.4-.9a7 7 0 0 0 2 1.2l.5 2.5h4l.5-2.5a7 7 0 0 0 2-1.2l2.4.9 2-3.5-2-1.6A7 7 0 0 0 19 12z" />
-        </svg>
-        <span>Settings</span>
+      <button type="button" class="tile" :class="{ on: motionOn }" :aria-pressed="motionOn" @click="toggleMotion">
+        <UiIcon name="play" :size="20" />
+        <span>Motion {{ motionOn ? 'full' : 'reduced' }}</span>
+      </button>
+      <button type="button" class="tile" :class="{ on: osStore.crt }" :aria-pressed="osStore.crt" @click="osStore.setCrt(!osStore.crt)">
+        <UiIcon name="sliders" :size="20" />
+        <span>Scanlines</span>
       </button>
     </div>
 
     <div class="row sliders">
       <label class="slider">
-        <span>Volume</span>
+        <span class="hud">Volume</span>
         <input type="range" min="0" max="1" step="0.01" :value="osStore.volume" @input="(e) => osStore.setVolume(+e.target.value)" />
-        <span class="val">{{ Math.round(osStore.volume * 100) }}</span>
+        <span class="val hud">{{ Math.round(osStore.volume * 100) }}</span>
       </label>
       <label class="slider">
-        <span>Brightness</span>
+        <span class="hud">Brightness</span>
         <input type="range" min="0.3" max="1" step="0.01" :value="osStore.brightness" @input="(e) => osStore.setBrightness(+e.target.value)" />
-        <span class="val">{{ Math.round(osStore.brightness * 100) }}</span>
+        <span class="val hud">{{ Math.round(osStore.brightness * 100) }}</span>
       </label>
     </div>
 
     <div class="row footer">
-      <div class="battery">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
-          <rect x="2" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" />
-          <rect x="3.5" y="8.5" width="13" height="7" />
-          <rect x="20" y="10" width="2" height="4" />
-        </svg>
-        <span>92%</span>
-      </div>
-      <div class="time">{{ time }}</div>
+      <span class="hud">{{ date }}</span>
+      <button type="button" class="settings-btn" aria-label="All settings" title="All settings" @click="openSettings">
+        <UiIcon name="settings" :size="16" />
+      </button>
     </div>
   </div>
 </template>
@@ -65,43 +46,49 @@
 import { computed } from 'vue';
 import { useOsStore } from '@/stores/os';
 import { useWindowsStore } from '@/stores/windows';
+import UiIcon from './UiIcon.vue';
 
 const osStore = useOsStore();
 const windowsStore = useWindowsStore();
 
-const volumePath = 'M3 9h4l5-5v16l-5-5H3V9zm12 3a4 4 0 0 0-2-3.5v7A4 4 0 0 0 15 12z';
-const mutePath = 'M3 9h4l5-5v16l-5-5H3V9zm17 1.4L18.6 9 17 10.6 15.4 9 14 10.4l1.6 1.6L14 13.6 15.4 15l1.6-1.6L18.6 15l1.4-1.4-1.6-1.6z';
-const wifiPath = 'M12 18a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-4a4 4 0 0 1 3.6 2.3l-1.7 1A2 2 0 0 0 12 16a2 2 0 0 0-1.9 1.3l-1.7-1A4 4 0 0 1 12 14zm0-4a8 8 0 0 1 7 4l-1.7 1A6 6 0 0 0 12 12a6 6 0 0 0-5.3 3l-1.7-1A8 8 0 0 1 12 10zm0-4a12 12 0 0 1 10.4 6l-1.7 1A10 10 0 0 0 12 8a10 10 0 0 0-8.7 5l-1.7-1A12 12 0 0 1 12 6z';
+// The tile is a quick on/off: Full ↔ Reduced. "System" (follow the device) is in Settings.
+const motionOn = computed(() => osStore.motion !== 'reduced');
 
 function toggleTheme() {
   osStore.setTheme(osStore.theme === 'dark' ? 'light' : 'dark');
+}
+function toggleMotion() {
+  osStore.setMotion(motionOn.value ? 'reduced' : 'full');
 }
 function openSettings() {
   windowsStore.open('settings');
   osStore.toggleQuickPanel(false);
 }
 
-const time = computed(() =>
-  osStore.now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+const date = computed(() =>
+  osStore.now.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' }),
 );
 </script>
 
 <style scoped>
 .qp {
   position: absolute;
-  right: 10px;
-  bottom: calc(var(--taskbar-height) + 8px);
+  right: 8px;
+  bottom: calc(var(--taskbar-height) + 4px);
   width: 320px;
+  max-width: calc(100vw - 16px);
   border-radius: 14px;
-  padding: 16px;
+  border-color: var(--glass-border-strong);
+  padding: 14px 16px 12px;
   z-index: 30000;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  animation: os-scale-in 160ms ease;
+  gap: 14px;
+  animation: os-scale-in 180ms var(--ease-signal);
   transform-origin: bottom right;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--accent-faint);
 }
+.head { margin: 0; }
 .row {
   display: flex;
 }
@@ -114,25 +101,28 @@ const time = computed(() =>
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 6px;
+  gap: 8px;
   padding: 10px 12px;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.06);
+  border-radius: var(--radius-control);
+  background: rgba(255, 255, 255, 0.03);
   border: 1px solid var(--glass-border);
-  color: var(--text);
-  transition: background 0.15s ease;
+  color: var(--text-dim);
+  transition: background var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
 .tile:hover {
-  background: rgba(255, 255, 255, 0.1);
+  border-color: var(--glass-border-strong);
+  color: var(--text);
 }
 .tile.on {
-  background: var(--accent);
-  border-color: transparent;
-  color: white;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--text);
+  box-shadow: 0 0 14px -4px var(--accent-glow);
+  --icon-accent: var(--accent);
 }
+.tile.on .ui-icon { color: var(--accent); }
 .tile span {
-  font-size: 11px;
-  letter-spacing: 0.05em;
+  font-size: 12px;
 }
 
 .sliders {
@@ -141,30 +131,33 @@ const time = computed(() =>
 }
 .slider {
   display: grid;
-  grid-template-columns: 80px 1fr 36px;
+  grid-template-columns: 84px 1fr 30px;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
 }
 .slider input[type='range'] {
   width: 100%;
   accent-color: var(--accent);
 }
 .val {
-  font-size: 11px;
-  color: var(--text-dim);
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
 .footer {
   justify-content: space-between;
   align-items: center;
+  border-top: 1px solid var(--glass-border);
+  padding-top: 10px;
+}
+.settings-btn {
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-control);
   color: var(--text-dim);
-  font-size: 12px;
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
 }
-.battery {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
+.settings-btn:hover { background: var(--accent-faint); color: var(--text); }
 </style>

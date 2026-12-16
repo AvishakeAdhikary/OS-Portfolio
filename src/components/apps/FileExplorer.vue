@@ -3,19 +3,13 @@
     <div class="fe-toolbar">
       <div class="nav">
         <button class="nav-btn" :disabled="historyIdx <= 0" @click="goBack" aria-label="Back">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M15 6l-6 6 6 6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <UiIcon name="back" :size="16" />
         </button>
         <button class="nav-btn" :disabled="historyIdx >= history.length - 1" @click="goForward" aria-label="Forward">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M9 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <UiIcon name="forward" :size="16" />
         </button>
         <button class="nav-btn" :disabled="!pathSegments.length" @click="goUp" aria-label="Up">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M6 14l6-6 6 6" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <UiIcon name="up" :size="16" />
         </button>
       </div>
       <div class="breadcrumb">
@@ -26,10 +20,7 @@
         </template>
       </div>
       <div class="search">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6">
-          <circle cx="10.5" cy="10.5" r="6" />
-          <path d="M15 15l5 5" stroke-linecap="round" />
-        </svg>
+        <UiIcon name="search" :size="14" />
         <input v-model="filter" placeholder="Search current folder" />
       </div>
     </div>
@@ -132,6 +123,7 @@
 
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue';
+import UiIcon from '@/components/os/UiIcon.vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useFsStore, FS_ICONS } from '@/stores/fs';
 import { useWindowsStore } from '@/stores/windows';
@@ -437,7 +429,7 @@ watch(
 }
 .drive-card .bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--accent), #9d5dff);
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
 }
 .drive-card .meta {
   margin-top: 6px;
@@ -474,7 +466,7 @@ watch(
 .item:hover { background: rgba(255,255,255,0.06); }
 .item.selected {
   background: var(--accent-soft);
-  outline: 1px solid rgba(108,140,255,0.4);
+  outline: 1px solid color-mix(in oklab, var(--accent) 40%, transparent);
 }
 
 .file-view {
@@ -492,7 +484,7 @@ pre {
   border: 1px solid var(--glass-border);
   border-radius: 8px;
   padding: 14px;
-  font-family: 'Cascadia Mono', 'JetBrains Mono', Consolas, monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   white-space: pre-wrap;
   user-select: text;

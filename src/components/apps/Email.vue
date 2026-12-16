@@ -4,7 +4,7 @@
       <header class="bar">
         <div class="dots"><i></i><i></i><i></i></div>
         <div class="title">New message</div>
-        <div class="account">Avishake Adhikary</div>
+        <div class="account">{{ name }}</div>
       </header>
 
       <form class="form" @submit.prevent="send">
@@ -37,11 +37,12 @@
 <script setup>
 import { ref } from 'vue';
 import { useOsStore } from '@/stores/os';
+import { email, name } from '@/knowledge';
 
 const osStore = useOsStore();
 
 const from = ref('');
-const to = ref('avhishe.adhikary11@gmail.com');
+const to = ref(email);
 const subject = ref('');
 const body = ref('');
 

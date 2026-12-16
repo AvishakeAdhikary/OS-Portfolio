@@ -116,14 +116,14 @@ kbd {
   border: 1px solid var(--glass-border);
   border-radius: 4px;
   padding: 1px 6px;
-  font-family: 'Cascadia Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 11px;
 }
 code {
   background: rgba(255,255,255,0.06);
   border-radius: 4px;
   padding: 1px 6px;
-  font-family: 'Cascadia Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
 }
 

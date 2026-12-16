@@ -1,40 +1,69 @@
+/* The OS in the design language (design-language/DESIGN.md), not only its colors:
+ *  - tokens.css (kit copy): the tokens' warm neutrals, signal red as the default accent.
+ *  - Type: JetBrains Mono for display and window titles, Inter for body, Geist Mono for HUD
+ *    labels (.hud, uppercase, 0.18em).
+ *  - Surfaces: .panel (card fill, 1px border, the 0.75rem radius scale), signal glow on focus.
+ *  - Motion: motion.css (kit copy), Full by default; html[data-motion] and html[data-crt] are set
+ *    before paint by the head script in index.html.
+ * The accent picker sets --accent on <html>; every shade below is mixed from it, so a chosen
+ * accent recolors the whole OS. Kept unique (design-language/divergences.md): the OS metaphor,
+ * the accent picker and the light theme. */
 :root {
-  --accent: #6c8cff;
-  --accent-strong: #4d6cff;
-  --accent-soft: rgba(108, 140, 255, 0.18);
-  --bg-0: #05060c;
-  --bg-1: #0b0d18;
-  --bg-2: #131628;
-  --bg-3: #1b1f37;
-  --surface: rgba(20, 22, 38, 0.72);
-  --surface-strong: rgba(28, 31, 56, 0.92);
+  --accent: #fb2c36;
+  --accent-strong: color-mix(in oklab, var(--accent) 82%, black);
+  --accent-soft: color-mix(in oklab, var(--accent) 18%, transparent);
+  --accent-2: color-mix(in oklab, var(--accent) 62%, white);
+  --accent-glow: color-mix(in oklab, var(--accent) 38%, transparent);
+  --accent-faint: color-mix(in oklab, var(--accent) 10%, transparent);
+  --font-mono: 'JetBrains Mono Variable', 'Cascadia Mono', Consolas, 'Courier New', monospace;
+  --font-display: var(--font-mono);
+  --font-sans: 'Inter Variable', 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-hud: 'Geist Mono Variable', var(--font-mono);
+  --bg-0: #080606;
+  --bg-1: #100c0b;
+  --bg-2: #181312;
+  --bg-3: #221b1a;
+  --surface: rgba(20, 15, 14, 0.72);
+  --surface-strong: rgba(30, 23, 22, 0.92);
   --glass-border: rgba(255, 255, 255, 0.08);
   --glass-border-strong: rgba(255, 255, 255, 0.18);
-  --text: #f1f3ff;
-  --text-dim: rgba(241, 243, 255, 0.7);
-  --text-faint: rgba(241, 243, 255, 0.45);
+  --text: #f3efef;
+  --text-dim: rgba(243, 239, 239, 0.72);
+  --text-faint: rgba(243, 239, 239, 0.5);
   --danger: #ff5d6c;
   --success: #5dd28f;
   --warning: #f6c453;
   --shadow-window: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05);
-  --taskbar-height: 48px;
+  --taskbar-height: 60px;
   --radius-window: 12px;
-  --radius-control: 8px;
+  --radius-control: 9px;
 }
 
 [data-theme='light'] {
-  --bg-0: #e7e9f5;
-  --bg-1: #eef0fb;
-  --bg-2: #f5f6ff;
+  --bg-0: #ebe6e5;
+  --bg-1: #f2eeed;
+  --bg-2: #f8f5f4;
   --bg-3: #ffffff;
   --surface: rgba(255, 255, 255, 0.78);
   --surface-strong: rgba(255, 255, 255, 0.95);
   --glass-border: rgba(0, 0, 0, 0.08);
   --glass-border-strong: rgba(0, 0, 0, 0.18);
-  --text: #161729;
-  --text-dim: rgba(22, 23, 41, 0.68);
-  --text-faint: rgba(22, 23, 41, 0.42);
-  --shadow-window: 0 24px 60px rgba(80, 100, 200, 0.18), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  --text: #1d1717;
+  --text-dim: rgba(29, 23, 23, 0.7);
+  --text-faint: rgba(29, 23, 23, 0.5);
+  --shadow-window: 0 24px 60px rgba(90, 40, 40, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+
+/* Focus ring (design language): 2px accent, 3px offset. Inputs inside styled fields keep their own. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--accent-strong);
+  color: #fff;
 }
 
 *, *::before, *::after {
@@ -48,8 +77,7 @@ html, body, #app {
   width: 100%;
   background: var(--bg-0);
   color: var(--text);
-  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont,
-    'Roboto', 'Helvetica Neue', sans-serif;
+  font-family: var(--font-sans);
   font-size: 14px;
   line-height: 1.5;
   text-rendering: optimizeLegibility;
@@ -101,6 +129,49 @@ img {
   background: rgba(0, 0, 0, 0.18);
   background-clip: padding-box;
 }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.035em;
+}
+
+/* HUD label (design language): mono, uppercase, wide, quiet. Use "// title" text for section heads. */
+.hud {
+  font-family: var(--font-hud);
+  font-size: 0.68rem;
+  line-height: 1.4;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+}
+.hud .sig, .sig { color: var(--accent); }
+
+/* Panel (design language): card fill, 1px border, radius scale. */
+.panel {
+  background: var(--surface-strong);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-window);
+}
+
+/* 48px line grid texture for app backgrounds. */
+.bg-grid {
+  background-image:
+    linear-gradient(var(--glass-border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--glass-border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: -1px -1px;
+}
+
+/* The CRT layer over the whole OS (Settings → System → CRT, or html[data-crt="off"]). */
+.crt-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  pointer-events: none;
+}
+.crt-layer.scanlines { opacity: 0.55; }
+.crt-layer.vignette { opacity: 0.8; }
+[data-theme='light'] .crt-layer { display: none; }
 
 .glass {
   background: var(--surface);

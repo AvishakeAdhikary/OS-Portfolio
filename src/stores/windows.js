@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
-import { appRegistry } from '@/apps/registry';
+import { appRegistry, loadApp, loadedApps } from '@/apps/registry';
+import { module, runTasks } from '@/lib/loader.js';
 
 let nextZ = 100;
 let nextId = 1;
@@ -58,7 +59,7 @@ export const useWindowsStore = defineStore('windows', {
         maximized: app.startMaximized ?? false,
         closed: false,
         z: ++nextZ,
-        loading: app.bootDelayMs ? true : false,
+        loading: !loadedApps.has(appId),
         bootMessage: app.bootMessage ?? `Starting ${app.name}…`,
         bootProgress: 0,
         props: options.props ?? {},
@@ -68,26 +69,28 @@ export const useWindowsStore = defineStore('windows', {
       this.windows.push(win);
       this.focusedId = id;
 
-      if (app.bootDelayMs) {
-        this._simulateAppBoot(id, app.bootDelayMs);
-      }
+      if (win.loading) this._loadApp(id, app);
       return id;
     },
-    _simulateAppBoot(id, totalMs) {
-      const start = performance.now();
-      const tick = () => {
+    // The window's loading screen lasts exactly as long as fetching and evaluating the app's
+    // code chunk (boot preloads the pinned apps, so those open at once). A chunk that fails
+    // to load shows the error in the window, with the retry the browser offers on reopen.
+    async _loadApp(id, app) {
+      try {
+        await runTasks([module(() => loadApp(app), { label: app.name, required: true })], {
+          onProgress: ({ ratio }) => {
+            const win = this.windows.find((w) => w.id === id);
+            if (win) win.bootProgress = ratio;
+          },
+        });
+      } catch (e) {
         const win = this.windows.find((w) => w.id === id);
-        if (!win || win.closed) return;
-        const elapsed = performance.now() - start;
-        const p = Math.min(1, elapsed / totalMs);
-        win.bootProgress = p;
-        if (p >= 1) {
-          win.loading = false;
-        } else {
-          requestAnimationFrame(tick);
-        }
-      };
-      requestAnimationFrame(tick);
+        if (win) win.bootMessage = `${app.name} could not load. Close the window and try again.`;
+        console.error(e);
+        return;
+      }
+      const win = this.windows.find((w) => w.id === id);
+      if (win) win.loading = false;
     },
     close(id) {
       const win = this.windows.find((w) => w.id === id);

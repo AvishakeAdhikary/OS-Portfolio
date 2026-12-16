@@ -1,118 +1,112 @@
 <template>
   <div class="boot">
     <div class="boot-stage">
-      <OsLogo class="logo" />
-      <div class="brand">Avishake&nbsp;OS</div>
-      <div class="tagline">Portfolio Edition</div>
+      <p class="hud kicker"><span class="sig">//</span> portfolio edition</p>
+      <div class="brand"><span class="sig">~/</span>{{ handle }}<span class="os">&nbsp;os</span><span class="caret" aria-hidden="true">_</span></div>
 
-      <div class="progress-wrap" :aria-valuenow="Math.round(osStore.bootProgress * 100)" role="progressbar">
+      <ol class="boot-log" aria-live="polite">
+        <li v-for="(line, i) in log" :key="i + line" :class="{ current: i === log.length - 1 }">
+          <span class="mark" aria-hidden="true">{{ line.startsWith('! ') ? '!' : i === log.length - 1 && osStore.bootProgress < 1 ? '›' : '✓' }}</span>{{ line.replace(/^! /, '') }}
+        </li>
+      </ol>
+
+      <div class="progress-wrap" :aria-valuenow="Math.round(osStore.bootProgress * 100)" aria-valuemin="0" aria-valuemax="100" aria-label="Starting" role="progressbar">
         <div class="progress-track">
           <div class="progress-fill" :style="{ width: progressPct }"></div>
         </div>
-        <div class="progress-meta">
+        <div class="progress-meta hud">
           <span class="msg">{{ osStore.bootMessage }}</span>
           <span class="pct">{{ Math.round(osStore.bootProgress * 100) }}%</span>
         </div>
       </div>
     </div>
 
-    <div class="boot-footer">{{ skipHint }}</div>
+    <div class="boot-footer hud">{{ detail }}</div>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { font, image, module, runTasks } from '@/lib/loader.js';
+import { loadApp, taskbarPinned } from '@/apps/registry.js';
 import { useOsStore } from '@/stores/os';
-import OsLogo from './OsLogo.vue';
+import { name } from '@/knowledge';
 
 const osStore = useOsStore();
+// The "~/name" signature of the design language, from the knowledge base.
+const handle = name.split(/\s+/)[0].toLowerCase();
+
+// Boot log: every stage message stays on screen, newest last (the last few lines only).
+const log = ref([]);
+watch(
+  () => osStore.bootMessage,
+  (msg) => {
+    if (!msg || /^Loading assets \(/.test(msg)) return;
+    log.value = [...log.value.slice(-5), msg];
+  },
+  { immediate: true },
+);
 
 const progressPct = computed(() => `${Math.round(osStore.bootProgress * 100)}%`);
-const skipHint = computed(() => (osStore.bootedOnce ? 'Resuming session…' : 'Press any key to continue once ready'));
+// Real counts of what has loaded, per stage.
+const counts = ref({ fonts: [0, 0], assets: [0, 0], apps: [0, 0] });
+const detail = computed(() => Object.entries(counts.value).filter(([, [, n]]) => n).map(([k, [d, n]]) => `${k} ${d}/${n}`).join(' · '));
 
-async function preload(url) {
-  return new Promise((resolve) => {
-    const ext = url.split('.').pop().toLowerCase();
-    if (['mp3', 'wav', 'ogg', 'flac'].includes(ext)) {
-      const a = new Audio();
-      a.preload = 'auto';
-      a.oncanplaythrough = () => resolve();
-      a.onerror = () => resolve();
-      a.src = url;
-      setTimeout(resolve, 2500);
-    } else if (['mp4', 'webm'].includes(ext)) {
-      const v = document.createElement('video');
-      v.preload = 'auto';
-      v.muted = true;
-      v.oncanplay = () => resolve();
-      v.onerror = () => resolve();
-      v.src = url;
-      setTimeout(resolve, 2500);
-    } else if (['pdf'].includes(ext)) {
-      fetch(url, { method: 'HEAD' }).catch(() => {}).finally(resolve);
-    } else {
-      const img = new Image();
-      img.onload = () => resolve();
-      img.onerror = () => resolve();
-      img.src = url;
-      setTimeout(resolve, 2000);
-    }
-  });
-}
+// Boot is real work, nothing scripted: every percent is a font that loaded, image bytes that
+// arrived and decoded, or an app chunk that was fetched and evaluated (lib/loader.js, the
+// design language's loader). Stage slices: fonts 0-15 %, system assets 15-80 %, apps 80-100 %.
+const ctl = new AbortController();
 
-async function gatherAssets() {
+const FONTS = [
+  ['JetBrains Mono Variable', '700'],
+  ['JetBrains Mono Variable', '400'],
+  ['Inter Variable', '400'],
+  ['Geist Mono Variable', '400'],
+];
+
+// Only what the lock screen, login and desktop show first (about 0.6 MB). Photos,
+// certificates, timeline images, music and the video wallpaper load when an app or
+// setting needs them, so a slow connection or low-end device reaches the desktop fast.
+function gatherAssets() {
   const modules = import.meta.glob([
-    '/src/assets/icons/*.ico',
-    '/src/assets/photos/*.{jpg,jpeg,png}',
-    '/src/assets/cetificates/*.{jpg,jpeg,png}',
-    '/src/assets/timelinephotos/*.{jpg,jpeg,png}',
-    '/src/assets/svg_icons/*.svg',
-    '/src/assets/AvishakeAdhikaryDP.png',
-    '/src/assets/lockscreen.jpg',
-    '/src/assets/banner.gif',
-    '/src/assets/wallpaper.mp4',
+    '/src/assets/icons/*.svg',
+    '/src/assets/AvishakeAdhikaryDP.webp',
+    '/src/assets/lockscreen.webp',
   ], { eager: true, query: '?url', import: 'default' });
   return Object.values(modules);
 }
 
+/** Run one stage inside [from, to] of the bar; returns how many tasks failed. */
+async function stage(key, message, tasks, from, to) {
+  osStore.setBoot(from, message);
+  counts.value[key] = [0, tasks.length];
+  const { failures } = await runTasks(tasks, {
+    signal: ctl.signal,
+    onProgress: ({ ratio, done }) => {
+      counts.value[key] = [done, tasks.length];
+      osStore.setBoot(from + (to - from) * ratio);
+    },
+  });
+  return failures.length;
+}
+
 async function boot() {
-  const stages = [
-    { p: 0.05, msg: 'Powering on…', delay: 350 },
-    { p: 0.15, msg: 'Initializing kernel…', delay: 300 },
-    { p: 0.25, msg: 'Mounting virtual file system…', delay: 250 },
-  ];
-  for (const stage of stages) {
-    osStore.setBoot(stage.p, stage.msg);
-    await wait(stage.delay);
-  }
+  const failed = [];
+  const fonts = await stage('fonts', 'Loading fonts…', FONTS.map(([family, weight]) => font(family, { weight, label: family })), 0, 0.15);
+  if (fonts) failed.push(`${fonts} font(s) fall back to system fonts`);
 
-  osStore.setBoot(0.3, 'Loading system assets…');
-  const assets = await gatherAssets();
-  const total = assets.length || 1;
-  let loaded = 0;
-  await Promise.all(
-    assets.map((url) =>
-      preload(url).then(() => {
-        loaded += 1;
-        const ratio = loaded / total;
-        osStore.setBoot(0.3 + ratio * 0.55, `Loading assets (${loaded}/${total})…`);
-      }),
-    ),
-  );
+  const assets = await stage('assets', 'Loading system assets…', gatherAssets().map((url) => image(url)), 0.15, 0.8);
+  if (assets) failed.push(`${assets} asset(s) will load when shown`);
 
-  osStore.setBoot(0.9, 'Starting window manager…');
-  await wait(350);
-  osStore.setBoot(0.97, 'Almost ready…');
-  await wait(250);
-  osStore.setBoot(1, 'Welcome');
-  await wait(450);
+  const apps = await stage('apps', 'Loading apps…', taskbarPinned.map((app) => module(() => loadApp(app), { label: app.name })), 0.8, 1);
+  if (apps) failed.push(`${apps} app(s) will load when opened`);
+
+  for (const line of failed) log.value = [...log.value.slice(-5), `! ${line}`];
+  osStore.setBoot(1, 'Ready');
   osStore.setPhase('lock');
 }
 
-function wait(ms) {
-  return new Promise((r) => setTimeout(r, ms));
-}
-
+onBeforeUnmount(() => ctl.abort());
 onMounted(boot);
 </script>
 
@@ -124,109 +118,76 @@ onMounted(boot);
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  background: radial-gradient(circle at 50% 30%, #0c1130 0%, #02030a 75%);
-  color: #e6e8ff;
+  /* Signal glow over the design language's 48px line grid. */
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 38%, var(--accent-faint), transparent 70%),
+    linear-gradient(var(--glass-border) 1px, transparent 1px) -1px -1px / 48px 48px,
+    linear-gradient(90deg, var(--glass-border) 1px, transparent 1px) -1px -1px / 48px 48px,
+    var(--bg-0);
+  color: var(--text);
   overflow: hidden;
-  animation: os-fade-in 600ms ease;
-}
-.boot::before,
-.boot::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(80px);
-  opacity: 0.55;
-  pointer-events: none;
-}
-.boot::before {
-  top: -20%;
-  left: -20%;
-  width: 60vmin;
-  height: 60vmin;
-  background: #4d6cff;
-  animation: bootPulse 7s ease-in-out infinite alternate;
-}
-.boot::after {
-  bottom: -20%;
-  right: -20%;
-  width: 70vmin;
-  height: 70vmin;
-  background: #9d5dff;
-  animation: bootPulse 9s ease-in-out infinite alternate-reverse;
-}
-@keyframes bootPulse {
-  to { transform: scale(1.15); opacity: 0.7; }
+  animation: os-fade-in 500ms ease;
 }
 
 .boot-stage {
   position: relative;
-  text-align: center;
+  width: min(420px, 84vw);
   z-index: 1;
 }
-
-.logo {
-  width: 92px;
-  height: 92px;
-  margin: 0 auto 22px;
-  filter: drop-shadow(0 4px 22px rgba(108, 140, 255, 0.55));
-  animation: floaty 4s ease-in-out infinite alternate;
-}
-@keyframes floaty {
-  to { transform: translateY(-4px) rotate(2deg); }
-}
-
+.kicker { margin: 0 0 10px; }
 .brand {
-  font-size: 28px;
-  letter-spacing: 0.22em;
-  font-weight: 300;
-  text-transform: uppercase;
+  font-family: var(--font-display);
+  font-size: clamp(30px, 6vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  text-shadow: 0 0 28px var(--accent-glow);
 }
-.tagline {
+.brand .os { color: var(--text-dim); font-weight: 500; }
+.brand .caret { color: var(--accent); animation: dl-caret 1.06s steps(1) infinite; }
+
+.boot-log {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  min-height: 9.6em;
+  font-family: var(--font-display);
   font-size: 12px;
-  letter-spacing: 0.4em;
-  color: rgba(230, 232, 255, 0.55);
-  margin-top: 6px;
-  text-transform: uppercase;
+  line-height: 1.6;
+  color: var(--text-faint);
 }
+.boot-log li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: dl-tok-in 260ms var(--ease-signal) both; }
+.boot-log li.current { color: var(--text); }
+.boot-log .mark { display: inline-block; width: 1.4em; color: var(--accent); }
 
-.progress-wrap {
-  width: min(360px, 70vw);
-  margin: 40px auto 0;
-}
-
+.progress-wrap { margin: 18px 0 0; }
 .progress-track {
   width: 100%;
-  height: 4px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 100px;
+  height: 2px;
+  background: var(--glass-border);
   overflow: hidden;
 }
 .progress-fill {
   height: 100%;
-  background: linear-gradient(90deg, #6c8cff, #9d5dff);
-  transition: width 200ms ease;
-  box-shadow: 0 0 12px rgba(108, 140, 255, 0.6);
+  background: var(--accent);
+  transition: width 200ms var(--ease-signal);
+  box-shadow: 0 0 12px var(--accent-glow);
 }
-
 .progress-meta {
   display: flex;
   justify-content: space-between;
-  margin-top: 12px;
-  font-size: 11px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: rgba(230, 232, 255, 0.6);
+  gap: 12px;
+  margin-top: 10px;
 }
+.progress-meta .msg { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pct {
   font-variant-numeric: tabular-nums;
+  color: var(--accent);
 }
 
 .boot-footer {
   position: absolute;
   bottom: 28px;
-  font-size: 11px;
-  letter-spacing: 0.3em;
-  color: rgba(230, 232, 255, 0.35);
-  text-transform: uppercase;
+  color: var(--text-faint);
 }
 </style>

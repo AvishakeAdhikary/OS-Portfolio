@@ -3,14 +3,11 @@
     <header class="gh-header">
       <img :src="avatar" class="avatar" alt="" />
       <div class="who">
-        <h2>Avishake Adhikary</h2>
-        <p>@AvishakeAdhikary · Full-Stack Developer · ML Engineer</p>
+        <h2>{{ name }}</h2>
+        <p>@{{ githubHandle }} · {{ headline }}</p>
         <div class="links">
-          <a href="https://github.com/AvishakeAdhikary" target="_blank" rel="noopener">GitHub</a>
-          <a href="https://www.linkedin.com/in/avishakeadhikary/" target="_blank" rel="noopener">LinkedIn</a>
-          <a href="https://twitter.com/Avhishek007" target="_blank" rel="noopener">Twitter</a>
+          <a v-for="l in links" :key="l.url" :href="l.url" target="_blank" rel="noopener">{{ l.label }}</a>
           <a href="https://www.youtube.com/@avishakeadhikary" target="_blank" rel="noopener">YouTube</a>
-          <a href="https://avhishek.blogspot.com/" target="_blank" rel="noopener">Blog</a>
         </div>
       </div>
     </header>
@@ -18,11 +15,10 @@
     <section class="grid">
       <div class="card">
         <h3>About</h3>
+        <p v-if="tagline" class="card-text">{{ tagline }}</p>
+        <h4>Recent projects</h4>
         <ul>
-          <li>🔭 Currently working on <a href="https://github.com/AvishakeAdhikary/Text-To-Image-Generator" target="_blank" rel="noopener">Text-To-Image-Generator</a></li>
-          <li>🌱 Learning Large Language Models &amp; LLM integration</li>
-          <li>👯 Collaborating on <a href="https://github.com/AvishakeAdhikary/Python-Code-Generator" target="_blank" rel="noopener">Python-Code-Generator</a></li>
-          <li>👨‍💻 Sandbox at <a href="https://hj8d5.csb.app/" target="_blank" rel="noopener">hj8d5.csb.app</a></li>
+          <li v-for="p in recent" :key="p.url"><a :href="p.url" target="_blank" rel="noopener">{{ p.title }}</a></li>
         </ul>
       </div>
 
@@ -55,15 +51,11 @@
 </template>
 
 <script setup>
-import avatar from '@/assets/AvishakeAdhikaryDP.png';
+import avatar from '@/assets/AvishakeAdhikaryDP.webp';
+import { githubHandle, headline, links, name, recentProjects, skills, tagline } from '@/knowledge';
 
-const tools = [
-  'Python', 'TypeScript', 'JavaScript', 'Vue', 'React', 'Node.js',
-  'Java', 'C', 'C++', 'C#', 'Kotlin', 'Swift', 'Go', 'Dart', 'Flutter',
-  'TensorFlow', 'PyTorch', 'scikit-learn', 'OpenCV',
-  'AWS', 'GCP', 'Azure', 'Docker', 'Kubernetes', 'PostgreSQL', 'MongoDB',
-  'Firebase', 'Tailwind', 'Linux', 'Blender', 'Photoshop',
-];
+const tools = skills;
+const recent = recentProjects(4);
 </script>
 
 <style scoped>
@@ -79,7 +71,7 @@ const tools = [
   gap: 18px;
   padding: 22px 24px;
   border-bottom: 1px solid rgba(255,255,255,0.06);
-  background: radial-gradient(70% 100% at 10% 0%, rgba(108, 140, 255, 0.18), transparent 60%);
+  background: radial-gradient(70% 100% at 10% 0%, color-mix(in oklab, var(--accent) 18%, transparent), transparent 60%);
 }
 .avatar {
   width: 96px;
@@ -116,6 +108,12 @@ const tools = [
   padding: 16px;
 }
 .card.span-2 { grid-column: 1 / -1; }
+.card h4 {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: var(--text-dim);
+  font-weight: 600;
+}
 .card h3 {
   margin: 0 0 10px;
   font-size: 14px;

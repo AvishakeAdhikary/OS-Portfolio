@@ -6,20 +6,18 @@
     @contextmenu.stop.prevent="onBgContext"
   >
     <div class="search-box" @contextmenu.stop>
-      <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6">
-        <circle cx="10.5" cy="10.5" r="6" />
-        <path d="M15 15l5 5" stroke-linecap="round" />
-      </svg>
+      <span class="prompt" aria-hidden="true"><span class="sig">~/</span>search</span>
       <input
         ref="searchEl"
         v-model="q"
         type="text"
-        placeholder="Search apps and shortcuts…"
+        placeholder="apps and shortcuts…"
+        aria-label="Search apps and shortcuts"
         @keydown.enter="openTop"
       />
     </div>
 
-    <div class="section-label">Pinned</div>
+    <div class="section-label hud"><span class="sig">//</span> pinned</div>
     <div class="grid">
       <button
         v-for="app in filteredApps"
@@ -29,12 +27,12 @@
         @click="open(app.id)"
         @contextmenu.stop.prevent="onTileContext($event, app)"
       >
-        <img :src="app.icon" :alt="app.name" />
+        <img :src="app.icon" alt="" />
         <span>{{ app.name }}</span>
       </button>
     </div>
 
-    <div class="section-label">Recommended</div>
+    <div class="section-label hud"><span class="sig">//</span> recommended</div>
     <div class="list">
       <button
         v-for="item in recommended"
@@ -43,7 +41,7 @@
         class="list-item"
         @click="item.onClick"
       >
-        <img :src="item.icon" :alt="item.title" />
+        <img :src="item.icon" alt="" />
         <div class="info">
           <div class="t">{{ item.title }}</div>
           <div class="d">{{ item.detail }}</div>
@@ -57,15 +55,11 @@
         <span>{{ osStore.username }}<small v-if="osStore.isGuest"> · Guest</small></span>
       </button>
       <div class="user-actions">
-        <button class="action" type="button" @click="signOut" title="Sign out of session">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-            <polyline points="16 17 21 12 16 7" />
-            <line x1="21" y1="12" x2="9" y2="12" />
-          </svg>
+        <button class="action" type="button" @click="signOut" title="Sign out (lock)" aria-label="Sign out">
+          <UiIcon name="lock" :size="17" />
         </button>
-        <button class="action danger" type="button" @click="powerOff" title="Open LinkedIn">
-          <img :src="powerIcon" alt="LinkedIn" />
+        <button v-if="powerUrl" class="action danger" type="button" @click="powerOff" title="Shut down (opens LinkedIn)" aria-label="Shut down and open LinkedIn">
+          <UiIcon name="power" :size="17" />
         </button>
       </div>
     </div>
@@ -77,8 +71,12 @@ import { computed, nextTick, onMounted, ref } from 'vue';
 import { useOsStore } from '@/stores/os';
 import { useWindowsStore } from '@/stores/windows';
 import { appRegistry } from '@/apps/registry';
-import avatar from '@/assets/AvishakeAdhikaryDP.png';
-import powerIcon from '@/assets/icons/power.ico';
+import { links } from '@/knowledge';
+import avatar from '@/assets/AvishakeAdhikaryDP.webp';
+import UiIcon from './UiIcon.vue';
+
+// Shutting down ends the session and opens the owner's LinkedIn (from the knowledge base).
+const powerUrl = links.find((l) => l.label === 'LinkedIn')?.url;
 
 const osStore = useOsStore();
 const windowsStore = useWindowsStore();
@@ -143,7 +141,7 @@ function signOut() {
 
 function powerOff() {
   osStore.toggleStartMenu(false);
-  osStore.shutdown('https://www.linkedin.com/in/avishakeadhikary/');
+  osStore.shutdown(powerUrl);
 }
 
 function onTileContext(e, app) {
@@ -195,39 +193,51 @@ onMounted(() => {
   width: min(640px, 92vw);
   max-height: calc(100vh - var(--taskbar-height) - 24px);
   border-radius: 14px;
-  padding: 22px 22px 0;
+  border-color: var(--glass-border-strong);
+  padding: 20px 20px 0;
   display: flex;
   flex-direction: column;
   z-index: 30000;
-  animation: os-scale-in 180ms ease;
+  animation: os-scale-in 200ms var(--ease-signal);
   transform-origin: bottom center;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--accent-faint);
+}
+.start-menu::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 14%;
+  right: 14%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: 0.7;
+  pointer-events: none;
 }
 .search-box {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.08);
-  border-radius: 100px;
-  padding: 8px 14px;
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: var(--radius-control);
+  padding: 9px 14px;
   color: var(--text-dim);
   border: 1px solid var(--glass-border);
+  transition: border-color var(--dur-fast) ease, box-shadow var(--dur-fast) ease;
 }
+.search-box:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-faint); }
+.prompt { font-family: var(--font-display); font-size: 13px; color: var(--text-faint); white-space: nowrap; }
+.prompt .sig { font-weight: 600; }
 .search-box input {
   flex: 1;
   background: transparent;
   border: none;
   outline: none;
   color: var(--text);
+  font-family: var(--font-display);
+  font-size: 13px;
 }
 
-.section-label {
-  margin: 18px 4px 8px;
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.18em;
-  color: var(--text-faint);
-}
+.section-label { margin: 18px 4px 8px; }
 
 .grid {
   display: grid;
@@ -263,7 +273,7 @@ onMounted(() => {
   -webkit-box-orient: vertical;
   pointer-events: none;
 }
-.tile:hover { background: var(--accent-soft); }
+.tile:hover, .tile:focus-visible { background: var(--accent-faint); box-shadow: inset 0 0 0 1px var(--accent-glow); }
 .tile:active { transform: scale(0.96); }
 
 .list {
@@ -288,7 +298,7 @@ onMounted(() => {
 .list-item .info { flex: 1; pointer-events: none; }
 .list-item .t { font-size: 13px; }
 .list-item .d { font-size: 11px; color: var(--text-dim); }
-.list-item:hover { background: var(--accent-soft); }
+.list-item:hover, .list-item:focus-visible { background: var(--accent-faint); }
 
 .user-row {
   margin-top: 14px;
@@ -307,12 +317,13 @@ onMounted(() => {
   border-radius: 6px;
   color: var(--text);
 }
-.user:hover { background: rgba(255,255,255,0.05); }
+.user:hover { background: var(--accent-faint); }
 .user img {
   width: 28px;
   height: 28px;
   border-radius: 50%;
   object-fit: cover;
+  box-shadow: 0 0 0 2px var(--accent-faint);
 }
 .user small {
   color: var(--text-dim);
@@ -324,13 +335,12 @@ onMounted(() => {
   height: 34px;
   display: grid;
   place-items: center;
-  border-radius: 6px;
-  transition: background 0.15s ease;
-  color: var(--text);
+  border-radius: var(--radius-control);
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease;
+  color: var(--text-dim);
 }
-.action:hover { background: rgba(255,255,255,0.08); }
-.action.danger:hover { background: rgba(255, 90, 100, 0.18); }
-.action img { width: 18px; height: 18px; }
+.action:hover { background: var(--accent-faint); color: var(--text); }
+.action.danger:hover { background: var(--accent-soft); color: var(--accent); box-shadow: 0 0 12px var(--accent-glow); }
 
 @media (max-width: 720px) {
   .grid { grid-template-columns: repeat(4, 1fr); }

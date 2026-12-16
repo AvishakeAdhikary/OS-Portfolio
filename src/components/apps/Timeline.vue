@@ -1,40 +1,43 @@
 <template>
-  <div class="timeline">
+  <div ref="rootEl" class="timeline">
     <div class="toolbar">
-      <div class="title">My Journey</div>
-      <div class="modes">
-        <button type="button" :class="{ on: mode === 'vertical' }" @click="mode = 'vertical'">Vertical</button>
-        <button type="button" :class="{ on: mode === 'horizontal' }" @click="mode = 'horizontal'">Horizontal</button>
+      <h2 class="title hud"><span class="sig">//</span> journey <span class="count">{{ items.length }}</span></h2>
+      <div class="kinds" role="group" aria-label="Show entries of kind">
+        <button
+          v-for="k in kinds"
+          :key="k.id"
+          type="button"
+          class="chip"
+          :class="{ on: shown.has(k.id) }"
+          :aria-pressed="shown.has(k.id)"
+          @click="toggleKind(k.id)"
+        >
+{{ k.label }} <span class="n">{{ k.count }}</span>
+</button>
+      </div>
+      <div class="modes" role="radiogroup" aria-label="Layout">
+        <button type="button" role="radio" :aria-checked="mode === 'vertical'" :class="{ on: mode === 'vertical' }" @click="mode = 'vertical'">Vertical</button>
+        <button type="button" role="radio" :aria-checked="mode === 'horizontal'" :class="{ on: mode === 'horizontal' }" @click="mode = 'horizontal'">Horizontal</button>
       </div>
     </div>
 
+    <p v-if="!items.length" class="empty hud">No entries of the selected kinds.</p>
+
     <!-- ── VERTICAL ─────────────────────────────────────────── -->
-    <div v-if="mode === 'vertical'" class="v-track">
+    <div v-else-if="mode === 'vertical'" class="v-track">
       <div class="v-rail"></div>
       <div
         v-for="(item, i) in items"
-        :key="'v' + i"
+        :key="'v' + item.id"
         class="v-entry"
         :class="i % 2 === 0 ? 'v-right' : 'v-left'"
       >
-        <!-- card side -->
-        <div class="v-card-wrap">
-          <div class="v-card card">
-            <div class="card-year">{{ item.year }}</div>
-            <div class="card-title">{{ item.title }}</div>
-            <div class="card-sub">{{ item.subtitle }}</div>
-            <p class="card-text">{{ item.detail }}</p>
-            <div v-if="item.media" class="media">
-              <img v-if="item.media.type === 'image'" :src="item.media.src" :alt="item.title" />
-              <iframe v-else-if="item.media.type === 'video'" :src="item.media.src" frameborder="0" allowfullscreen></iframe>
-            </div>
-          </div>
+        <div class="v-card-wrap" data-reveal>
+          <TimelineCard :item="item" />
         </div>
-        <!-- spine -->
         <div class="v-spine">
-          <div class="dot"></div>
+          <div class="dot" :class="{ live: item.current }"></div>
         </div>
-        <!-- empty opposite -->
         <div class="v-spacer"></div>
       </div>
     </div>
@@ -46,40 +49,19 @@
         <div class="h-rail"></div>
         <div
           v-for="(item, i) in items"
-          :key="'h' + i"
+          :key="'h' + item.id"
           class="h-entry"
           :class="i % 2 === 0 ? 'h-top' : 'h-bottom'"
         >
-          <!-- top half -->
           <div class="h-half top">
-            <div v-if="i % 2 === 0" class="card h-card">
-              <div class="card-year">{{ item.year }}</div>
-              <div class="card-title">{{ item.title }}</div>
-              <div class="card-sub">{{ item.subtitle }}</div>
-              <p class="card-text">{{ item.detail }}</p>
-              <div v-if="item.media" class="media">
-                <img v-if="item.media.type === 'image'" :src="item.media.src" :alt="item.title" />
-                <iframe v-else-if="item.media.type === 'video'" :src="item.media.src" frameborder="0" allowfullscreen></iframe>
-              </div>
-            </div>
+            <TimelineCard v-if="i % 2 === 0" class="h-card" :item="item" />
           </div>
-          <!-- connector -->
           <div class="h-connector">
             <div class="h-stem" :class="i % 2 === 0 ? 'stem-down' : 'stem-up'"></div>
-            <div class="dot"></div>
+            <div class="dot" :class="{ live: item.current }"></div>
           </div>
-          <!-- bottom half -->
           <div class="h-half bottom">
-            <div v-if="i % 2 !== 0" class="card h-card">
-              <div class="card-year">{{ item.year }}</div>
-              <div class="card-title">{{ item.title }}</div>
-              <div class="card-sub">{{ item.subtitle }}</div>
-              <p class="card-text">{{ item.detail }}</p>
-              <div v-if="item.media" class="media">
-                <img v-if="item.media.type === 'image'" :src="item.media.src" :alt="item.title" />
-                <iframe v-else-if="item.media.type === 'video'" :src="item.media.src" frameborder="0" allowfullscreen></iframe>
-              </div>
-            </div>
+            <TimelineCard v-if="i % 2 !== 0" class="h-card" :item="item" />
           </div>
         </div>
       </div>
@@ -88,54 +70,63 @@
 </template>
 
 <script setup>
-import { ref } from 'vue';
-import photo1 from '@/assets/timelinephotos/KV-Kolkata.png';
-import photo2 from '@/assets/timelinephotos/KV2.jpg';
-import photo3 from '@/assets/timelinephotos/KV1.jpg';
-import photo4 from '@/assets/timelinephotos/KV1Grad.png';
-import photo5 from '@/assets/timelinephotos/Amity_University,_Kolkata.jpg';
-import photo6 from '@/assets/timelinephotos/Amity.jpg';
-import photo7 from '@/assets/timelinephotos/Amiphoria.png';
-import photo13 from '@/assets/photos/photo13.jpg';
-import photo17 from '@/assets/photos/photo17.jpg';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { journey, journeyKinds } from '@/knowledge';
+import { effects } from '@/lib/motion';
+import TimelineCard from './TimelineCard.vue';
+import photo1 from '@/assets/timelinephotos/KV-Kolkata.webp';
+import photo2 from '@/assets/timelinephotos/KV2.webp';
+import photo3 from '@/assets/timelinephotos/KV1.webp';
+import photo4 from '@/assets/timelinephotos/KV1Grad.webp';
+import photo5 from '@/assets/timelinephotos/Amity_University,_Kolkata.webp';
+import photo6 from '@/assets/timelinephotos/Amity.webp';
+import photo7 from '@/assets/timelinephotos/Amiphoria.webp';
+import photo13 from '@/assets/photos/photo13.webp';
+import photo17 from '@/assets/photos/photo17.webp';
 
 const mode = ref('vertical');
 
-const items = [
-  { year: '2005', title: 'Kendriya Vidyalaya No.2, Salt Lake', subtitle: 'Primary School',
-    detail: 'Started primary schooling at Kendriya Vidyalaya No.2, Salt Lake under the CBSE board.',
-    media: { type: 'image', src: photo1 } },
-  { year: '2011', title: 'Kendriya Vidyalaya No.2, Salt Lake', subtitle: 'Mid School',
-    detail: 'Mid school years: Science, Maths, English, Hindi, P.E., History, Geography, Social Studies and Political Science.',
-    media: { type: 'image', src: photo2 } },
-  { year: '2016', title: 'Kendriya Vidyalaya No.1, Salt Lake', subtitle: 'High School',
-    detail: 'Picked Computer Science as core subject and switched campuses.',
-    media: { type: 'image', src: photo3 } },
-  { year: '2018', title: 'Kendriya Vidyalaya No.1', subtitle: 'Graduated High School',
-    detail: 'Wrapped up schooling and started looking for the right college.',
-    media: { type: 'image', src: photo4 } },
-  { year: '2018', title: 'Amity University Kolkata', subtitle: 'Bachelor of Computer Applications',
-    detail: 'BCA with C/C++, Java, Python, DSA, image processing and mathematics.',
-    media: { type: 'image', src: photo5 } },
-  { year: '2018', title: "Fresher's Party", subtitle: 'VH1 × Engage',
-    detail: "Got a fresher's party from VH1 and Engage featuring the Progressive Brothers.",
-    media: { type: 'video', src: 'https://www.youtube.com/embed/OaCQOybf6DM' } },
-  { year: '2020', title: 'Amiphoria 2020', subtitle: 'Live on stage with Loathe',
-    detail: 'Performed Wonderful Life (BMTH) and Gustaakh (The Local Train) in front of the entire university.',
-    media: { type: 'video', src: 'https://www.youtube.com/embed/3EmTaiHGMqk' } },
-  { year: '2021', title: "Bachelor's Completed", subtitle: 'BCA, Amity University Kolkata',
-    detail: 'Wrapped up undergraduate degree — memories for life.',
-    media: { type: 'image', src: photo13 } },
-  { year: '2021', title: 'Master of Computer Applications', subtitle: 'Amity University Kolkata',
-    detail: 'MCA with Java, AI, DSA, computer graphics and machine learning.',
-    media: { type: 'image', src: photo6 } },
-  { year: '2022', title: 'Amiphoria 2022', subtitle: 'Volunteer',
-    detail: 'Volunteered at the biggest event of the university.',
-    media: { type: 'image', src: photo7 } },
-  { year: '2023', title: "Master's Completed", subtitle: 'MCA, Amity University Kolkata',
-    detail: "Finished master's degree and moved into the industry.",
-    media: { type: 'image', src: photo17 } },
-];
+// This site's photos and videos for each knowledge-base journey entry (facts come from the KB).
+const MEDIA = {
+  'education:kv-2-salt-lake#start': { type: 'image', src: photo1 },
+  'education:kv-2-salt-lake#end': { type: 'image', src: photo2 },
+  'education:kv-1-salt-lake#start': { type: 'image', src: photo3 },
+  'education:kv-1-salt-lake#end': { type: 'image', src: photo4 },
+  'education:amity-bca#start': { type: 'image', src: photo5 },
+  'event:freshers-party-2018': { type: 'video', src: 'https://www.youtube.com/embed/OaCQOybf6DM' },
+  'event:amiphoria-2020-performance': { type: 'video', src: 'https://www.youtube.com/embed/3EmTaiHGMqk' },
+  'education:amity-bca#end': { type: 'image', src: photo13 },
+  'education:amity-mca#start': { type: 'image', src: photo6 },
+  'event:amiphoria-2022-volunteer': { type: 'image', src: photo7 },
+  'education:amity-mca#end': { type: 'image', src: photo17 },
+};
+
+const all = journey.map((j) => ({ ...j, media: MEDIA[j.id] }));
+
+// Kind filter: every kind the knowledge base has entries for, all shown at first.
+const kinds = journeyKinds
+  .map((k) => ({ ...k, count: all.filter((j) => j.kind === k.id).length }))
+  .filter((k) => k.count);
+const shown = ref(new Set(kinds.map((k) => k.id)));
+function toggleKind(id) {
+  const next = new Set(shown.value);
+  if (next.has(id)) next.delete(id);
+  else next.add(id);
+  shown.value = next;
+}
+const items = computed(() => all.filter((j) => shown.value.has(j.kind)));
+
+// Reveal motion (design language): cards below the fold rise in as they scroll into view.
+const rootEl = ref(null);
+let stopEffects = () => {};
+async function play() {
+  await nextTick();
+  stopEffects();
+  stopEffects = rootEl.value ? effects(rootEl.value) : () => {};
+}
+onMounted(play);
+watch([mode, items], play);
+onBeforeUnmount(() => stopEffects());
 </script>
 
 <style scoped>
@@ -151,64 +142,43 @@ const items = [
 .toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
   padding: 12px 20px;
   border-bottom: 1px solid var(--glass-border);
   flex-shrink: 0;
 }
-.title {
-  font-size: 12px;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--text-faint);
+.title { margin: 0; font-weight: 400; }
+.title .count { color: var(--text-dim); margin-left: 4px; }
+.kinds { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.chip {
+  padding: 4px 10px;
+  font-size: 11px;
+  border-radius: 999px;
+  border: 1px solid var(--glass-border);
+  color: var(--text-dim);
+  transition: background var(--dur-fast) ease, color var(--dur-fast) ease, border-color var(--dur-fast) ease;
 }
+.chip .n { font-family: var(--font-hud); font-size: 10px; color: var(--text-faint); margin-left: 2px; }
+.chip:hover { color: var(--text); border-color: var(--glass-border-strong); }
+.chip.on { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+.chip.on .n { color: var(--accent); }
 .modes {
   display: flex;
-  background: var(--bg-3);
   border: 1px solid var(--glass-border);
-  border-radius: 100px;
+  border-radius: 999px;
   padding: 2px;
   gap: 2px;
 }
 .modes button {
   padding: 5px 14px;
   font-size: 11px;
-  border-radius: 100px;
+  border-radius: 999px;
   color: var(--text-dim);
-  transition: background 0.15s, color 0.15s;
+  transition: background var(--dur-fast), color var(--dur-fast);
 }
-.modes button.on { background: var(--accent); color: #fff; }
-
-/* ── shared card ────────────────────────────────── */
-.card {
-  background: var(--bg-3);
-  border: 1px solid var(--glass-border);
-  border-radius: 12px;
-  padding: 14px 16px;
-  transition: border-color 0.18s;
-}
-.card:hover { border-color: var(--accent); }
-.card-year {
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2em;
-  color: var(--accent);
-  margin-bottom: 4px;
-}
-.card-title { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
-.card-sub { font-size: 12px; color: var(--text-dim); margin-bottom: 8px; }
-.card-text { font-size: 12px; color: var(--text); margin: 0 0 8px; line-height: 1.6; }
-
-.media img,
-.media iframe {
-  width: 100%;
-  max-height: 160px;
-  border-radius: 8px;
-  display: block;
-  background: var(--bg-0);
-  border: 1px solid var(--glass-border);
-}
-.media iframe { aspect-ratio: 16/9; height: auto; max-height: none; }
+.modes button.on { background: var(--accent); color: var(--on-signal, #fff); box-shadow: 0 0 12px var(--accent-glow); }
+.empty { padding: 40px 20px; text-align: center; }
 
 .dot {
   width: 14px;
@@ -216,8 +186,18 @@ const items = [
   border-radius: 50%;
   background: var(--accent);
   border: 3px solid var(--bg-1);
-  box-shadow: 0 0 0 2px var(--accent);
+  box-shadow: 0 0 0 2px var(--accent), 0 0 10px var(--accent-glow);
   flex-shrink: 0;
+  position: relative;
+}
+/* The current role pulses (design language pulse ring). */
+.dot.live::after {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  animation: dl-pulse-ring 1.8s var(--ease-pulse) infinite;
 }
 
 /* ── VERTICAL layout ────────────────────────────── */

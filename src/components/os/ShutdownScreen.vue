@@ -60,7 +60,7 @@ onMounted(() => {
 .shutdown-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 50%, rgba(108, 140, 255, 0.12) 0%, transparent 65%);
+  background: radial-gradient(circle at 50% 50%, color-mix(in oklab, var(--accent) 12%, transparent) 0%, transparent 65%);
   animation: pulse 2s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -86,7 +86,7 @@ onMounted(() => {
 .logo {
   width: 72px;
   height: 72px;
-  filter: drop-shadow(0 0 24px rgba(108, 140, 255, 0.5));
+  filter: drop-shadow(0 0 24px color-mix(in oklab, var(--accent) 50%, transparent));
 }
 
 .msg {
@@ -104,7 +104,7 @@ onMounted(() => {
   height: 36px;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.1);
-  border-top-color: var(--accent, #6c8cff);
+  border-top-color: var(--accent);
   animation: os-spin 1s linear infinite;
 }
 </style>

@@ -13,7 +13,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
 import { useOsStore } from '@/stores/os';
-import bg from '@/assets/lockscreen.jpg';
+import bg from '@/assets/lockscreen.webp';
 
 const emit = defineEmits(['unlock']);
 const osStore = useOsStore();

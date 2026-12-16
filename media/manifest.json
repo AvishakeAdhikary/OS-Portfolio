@@ -1,0 +1,370 @@
+{
+  "version": 2,
+  "files": {
+    "AvishakeAdhikaryDP.png": {
+      "sha256": "4fd12f4b5562effe2a58941980e0db359ac653c75e284492508d55db84fad298",
+      "output": "AvishakeAdhikaryDP.webp",
+      "bytes": 12348
+    },
+    "cetificates/AWS Database Offerings.png": {
+      "sha256": "cd14227bfb3ce1bd712f68d35a77422260353b3e9604a250adf33104e0a5595d",
+      "output": "cetificates/AWS Database Offerings.webp",
+      "bytes": 16684
+    },
+    "cetificates/AWS DeepRacer_ Driven by Reinforcement Learning.png": {
+      "sha256": "e24736c9baa9ce1bbcef77962844e63c511fff290a041a18aa2b894e6478edc0",
+      "output": "cetificates/AWS DeepRacer_ Driven by Reinforcement Learning.webp",
+      "bytes": 18900
+    },
+    "cetificates/AWS Development Tools Services Overview.png": {
+      "sha256": "3bd4cfc7dc7dda9a2c3623a60a72246fb14313c03e8f0ccbd2ffe1aad3b3ae4b",
+      "output": "cetificates/AWS Development Tools Services Overview.webp",
+      "bytes": 18020
+    },
+    "cetificates/Advanced Analytics with Amazon SageMaker.png": {
+      "sha256": "0022e6fd5929cade8bc631bbdf07e32b13a5a5eb44b1abef8860585a4bdc2ebb",
+      "output": "cetificates/Advanced Analytics with Amazon SageMaker.webp",
+      "bytes": 18414
+    },
+    "cetificates/Amazon Neptune Service Primer.png": {
+      "sha256": "a111337e2d330aeb58693a92b6d130f84f17eae9de1f07e817fca62c09ca5f90",
+      "output": "cetificates/Amazon Neptune Service Primer.webp",
+      "bytes": 17212
+    },
+    "cetificates/Anomaly Detection on AWS.png": {
+      "sha256": "68acfedac76bbf169281dba1f9ce114294df9006f1d8b30a9d78fbf98355ef9e",
+      "output": "cetificates/Anomaly Detection on AWS.webp",
+      "bytes": 16722
+    },
+    "cetificates/Automatic Model Tuning in Amazon SageMaker.png": {
+      "sha256": "84a67c6954cd5612b7da9528098daea04504a5f3042ae5c32aace88011a9048b",
+      "output": "cetificates/Automatic Model Tuning in Amazon SageMaker.webp",
+      "bytes": 17962
+    },
+    "cetificates/AvishakeAdhikary_course_Course-Excellence-1638932347900.png": {
+      "sha256": "8407e3d381ee1b77826109dccdc70512a0de53c6429eb7df3af7e226feb83a53",
+      "output": "cetificates/AvishakeAdhikary_course_Course-Excellence-1638932347900.webp",
+      "bytes": 112904
+    },
+    "cetificates/Building Recommendation Systems with MXNet and GluOn.png": {
+      "sha256": "79ef4bb91c002d4c1d598ea4100fda9bf00e2fd08ead8db24fe92b79a6ba1cdf",
+      "output": "cetificates/Building Recommendation Systems with MXNet and GluOn.webp",
+      "bytes": 19364
+    },
+    "cetificates/Coursera AWS Computer Vision_ Getting Started with T5Z5ARFKC8K3.png": {
+      "sha256": "0b5b173bcf684d97cf37845d743a990f5d0c516f3ff01a26ae0c1d8b393e4cb0",
+      "output": "cetificates/Coursera AWS Computer Vision_ Getting Started with T5Z5ARFKC8K3.webp",
+      "bytes": 70204
+    },
+    "cetificates/Coursera Building Conversational Experiences with Dialogflow JELD8JWZY2YZ.png": {
+      "sha256": "5eae5b1b125bd24f9195fbb200287333521c59694d6e926cea8a3bd233895109",
+      "output": "cetificates/Coursera Building Conversational Experiences with Dialogflow JELD8JWZY2YZ.webp",
+      "bytes": 64822
+    },
+    "cetificates/Coursera COVID-19 Contact Tracing USXUPG8KQXNT.png": {
+      "sha256": "ed80b146cc3799e165a31b0c565f3f2a6e30347de52dcae1f776efd622d14550",
+      "output": "cetificates/Coursera COVID-19 Contact Tracing USXUPG8KQXNT.webp",
+      "bytes": 69924
+    },
+    "cetificates/Coursera Google Cloud Platform Fundamentals for AWS Professionals 56UKHX5LSW76.png": {
+      "sha256": "15f6109eaab02b58f27e52caed72771cde012edc3146b71877ef5a3698f4787c",
+      "output": "cetificates/Coursera Google Cloud Platform Fundamentals for AWS Professionals 56UKHX5LSW76.webp",
+      "bytes": 66248
+    },
+    "cetificates/Coursera Introduction to Cloud Identity CGTZULWGM5BN.png": {
+      "sha256": "f0e3a426015c538a7f829f747b717e2eb962b01fb5f7802f6a959ee10ff921f0",
+      "output": "cetificates/Coursera Introduction to Cloud Identity CGTZULWGM5BN.webp",
+      "bytes": 63210
+    },
+    "cetificates/Coursera Introduction to Programming with MATLAB 3WQZT853989R.png": {
+      "sha256": "c575d7e39c6883f408f0ed0dffed864db6c3e6704d6fe0c845d64ea1f1da8c39",
+      "output": "cetificates/Coursera Introduction to Programming with MATLAB 3WQZT853989R.webp",
+      "bytes": 76010
+    },
+    "cetificates/Developing Machine Learning Applications.png": {
+      "sha256": "8dbd24384e7cfda6f9d057debd561e868fbba7346a420c19cae488e4b2f0a5a4",
+      "output": "cetificates/Developing Machine Learning Applications.webp",
+      "bytes": 17882
+    },
+    "cetificates/Exam Readiness_ AWS Certified Machine Learning - Specialty.png": {
+      "sha256": "f68b2f73d2da7648cb639414d09e446a5c5afe2152e0c9c055a4eb0818b8acde",
+      "output": "cetificates/Exam Readiness_ AWS Certified Machine Learning - Specialty.webp",
+      "bytes": 19540
+    },
+    "cetificates/Google Ads Display Certification.png": {
+      "sha256": "0b331c3a8517edd646b413e2777c12c7f7bac42c41d25fe8530cf1fe562e5ae1",
+      "output": "cetificates/Google Ads Display Certification.webp",
+      "bytes": 18802
+    },
+    "cetificates/Google My Business Basics Certification.png": {
+      "sha256": "8a475d9617002ffa5a568ef0a2247534203025681b5acb83df15efaef60f7be4",
+      "output": "cetificates/Google My Business Basics Certification.webp",
+      "bytes": 14462
+    },
+    "cetificates/ICMCSI2020 Certificate.jpg": {
+      "sha256": "15816e20e419f2e67c3de30db12edbccae21c70a620c0ab5214b7af4840f62ff",
+      "output": "cetificates/ICMCSI2020 Certificate.webp",
+      "bytes": 141778
+    },
+    "cetificates/IOT Foundation Telementary AWS.png": {
+      "sha256": "6ead47a04ec4d037855df1f5072a1639f5b55c0f0c96a78a692e8550e96e8925",
+      "output": "cetificates/IOT Foundation Telementary AWS.webp",
+      "bytes": 16370
+    },
+    "cetificates/Introduction to Amazon Elastic Compute Cloud (EC2).png": {
+      "sha256": "bf7ff54f9de95d0f2747459b435bd0637894128c740c5fd39864952e13049965",
+      "output": "cetificates/Introduction to Amazon Elastic Compute Cloud (EC2).webp",
+      "bytes": 18668
+    },
+    "cetificates/Introduction to Amazon SageMaker Neo.png": {
+      "sha256": "560a8285eeb891c4f0818ea9d6dca4a4b0d7c6325dff98396ea585eaefa0c7ff",
+      "output": "cetificates/Introduction to Amazon SageMaker Neo.webp",
+      "bytes": 18074
+    },
+    "cetificates/Introduction to Amazon SageMaker.png": {
+      "sha256": "e9348e65f7b090c160d8e1dbe040b3e184f1aa4e45034b0d7c67d506af7627b1",
+      "output": "cetificates/Introduction to Amazon SageMaker.webp",
+      "bytes": 17780
+    },
+    "cetificates/Introduction-to-Flutter-Development-App-Brewery.png": {
+      "sha256": "a3086da3c2a08fd52db92e0f9f27dc68f16105fa05660d6a8e98bcb2b08f409f",
+      "output": "cetificates/Introduction-to-Flutter-Development-App-Brewery.webp",
+      "bytes": 40654
+    },
+    "cetificates/Machine Learning Algorithms Explained.png": {
+      "sha256": "fe2a2d0612a5957236221997df602f7676fa726d779d37b3d91cab86d27cce44",
+      "output": "cetificates/Machine Learning Algorithms Explained.webp",
+      "bytes": 17396
+    },
+    "cetificates/SoloLearn C Tutorial Certificate.png": {
+      "sha256": "a3d783ed4c94acbb30a942f9ea2001b1f207f6af0dd01c57baaab3999f20fc6b",
+      "output": "cetificates/SoloLearn C Tutorial Certificate.webp",
+      "bytes": 42892
+    },
+    "cetificates/SoloLearn C++ Tutorial Certificate.png": {
+      "sha256": "92218ded046d00329b95dc10bf0abb5334ce27818ee5d45f06a7a55bc1306c6a",
+      "output": "cetificates/SoloLearn C++ Tutorial Certificate.webp",
+      "bytes": 43488
+    },
+    "cetificates/SoloLearn CSS Fundamentals Certificate.png": {
+      "sha256": "95e978787b94a511d2a41542ecd6e1fee86639852d701ca9d97e88c76f26ea8a",
+      "output": "cetificates/SoloLearn CSS Fundamentals Certificate.webp",
+      "bytes": 44970
+    },
+    "cetificates/SoloLearn CSharp Fundamentals Certificate.png": {
+      "sha256": "7a0ad47217c7db33e3e403db054cc623606d2a6b7b0976cdfdf35aaa87a040d9",
+      "output": "cetificates/SoloLearn CSharp Fundamentals Certificate.webp",
+      "bytes": 44018
+    },
+    "cetificates/SoloLearn HTML Certificate.png": {
+      "sha256": "b05de6128498d880ec6f23fa40067bddfa512715feb3514ca0cc5603ed620c35",
+      "output": "cetificates/SoloLearn HTML Certificate.webp",
+      "bytes": 44944
+    },
+    "cetificates/SoloLearn Java Tutorial Certificate.png": {
+      "sha256": "43f461e69d892f6c9e4bacddda2ff9516394fb2d8f4fb9bb7f53cf480230dcd2",
+      "output": "cetificates/SoloLearn Java Tutorial Certificate.webp",
+      "bytes": 44100
+    },
+    "cetificates/SoloLearn JavaScript Tutorial Certificate.png": {
+      "sha256": "a04bcf5952a1510b92be2a43d5298ba48a5a32e69e5e99ec39c2098706abf18d",
+      "output": "cetificates/SoloLearn JavaScript Tutorial Certificate.webp",
+      "bytes": 45080
+    },
+    "cetificates/SoloLearn PHP Tutorial Certificate.png": {
+      "sha256": "2b8684d4f8a6b26db097eacfe758ff04c923b1da184cebcae102275ceb23f9c6",
+      "output": "cetificates/SoloLearn PHP Tutorial Certificate.webp",
+      "bytes": 43352
+    },
+    "cetificates/SoloLearn Python 3 Tutorial Certificate.png": {
+      "sha256": "fcffba9dfd969cdb3c5c6dab1d0a5e4d3aa7374582abe38b50db3186385a21aa",
+      "output": "cetificates/SoloLearn Python 3 Tutorial Certificate.webp",
+      "bytes": 44394
+    },
+    "cetificates/SoloLearn React + Redux Certificate.png": {
+      "sha256": "74d31ae66ae4b9776b271cd4c2a1f4210bfb892e00e0e6ab4a64be2167c45b3b",
+      "output": "cetificates/SoloLearn React + Redux Certificate.webp",
+      "bytes": 45390
+    },
+    "cetificates/SoloLearn Ruby Tutorial Certificate.png": {
+      "sha256": "e7759861a901de6e13dc341a70774ae69944a2dbff8bbc1ae8cd2e263763bf64",
+      "output": "cetificates/SoloLearn Ruby Tutorial Certificate.webp",
+      "bytes": 43910
+    },
+    "cetificates/SoloLearn SQL Fundamentals Certificate.png": {
+      "sha256": "e310a9af0e7b42f1b0158488d2c4fbb19abc9c1707977b29b6f2651e8b26bc3b",
+      "output": "cetificates/SoloLearn SQL Fundamentals Certificate.webp",
+      "bytes": 44842
+    },
+    "cetificates/SoloLearn Swift 4 Fundamentals Certificate.png": {
+      "sha256": "f4c57f50c8d2ef2c36a2c18a294164a1a42dcc8ddfb3ae431f6b0c9afaaa08d3",
+      "output": "cetificates/SoloLearn Swift 4 Fundamentals Certificate.webp",
+      "bytes": 45254
+    },
+    "lockscreen.jpg": {
+      "sha256": "3f066a561b0e040be105d9acd1c536ca06c5e9109a57cf55ec7619c6192e40e1",
+      "output": "lockscreen.webp",
+      "bytes": 501536
+    },
+    "music/electronic-future-beats-117997.mp3": {
+      "sha256": "40ecc9ec15181877188702676d7ff4e18948264971d7cd749523ffed6e7ea4e1",
+      "output": "music/electronic-future-beats-117997.mp3",
+      "bytes": 2017533
+    },
+    "music/leonell-cassio-the-blackest-bouquet-118766.mp3": {
+      "sha256": "87452e5384986c529828f883009c3ebf69dff58f507b70ff038d2e655a056d17",
+      "output": "music/leonell-cassio-the-blackest-bouquet-118766.mp3",
+      "bytes": 3541830
+    },
+    "music/mazaphonk-music-by-0to8-alexi-action-infraction-128845.mp3": {
+      "sha256": "c7079cffd85847cd9f8a5facca9cd96ff141e965029beb425de05ca1a125f764",
+      "output": "music/mazaphonk-music-by-0to8-alexi-action-infraction-128845.mp3",
+      "bytes": 2425043
+    },
+    "music/password-infinity-123276.mp3": {
+      "sha256": "a8ca613d2f1bfe41ce6e73ad66b006ca921522d2321ce550b3bfcc94bdf0f52d",
+      "output": "music/password-infinity-123276.mp3",
+      "bytes": 2331002
+    },
+    "music/powerful-energetic-sport-rock-trailer-122077.mp3": {
+      "sha256": "550e1aa70ade667c15f3d4894589b019e733cb7faf7ba11c98dc77d8d16de072",
+      "output": "music/powerful-energetic-sport-rock-trailer-122077.mp3",
+      "bytes": 1876262
+    },
+    "music/sci-fi-cyberpunk-trailer-110587.mp3": {
+      "sha256": "bb0a9f2303a98c7387821290ca4dd835d499ce5ff82bae1c3a2acb41573de3b3",
+      "output": "music/sci-fi-cyberpunk-trailer-110587.mp3",
+      "bytes": 1319959
+    },
+    "photos/photo1.jpg": {
+      "sha256": "af8f564dbe243fec2a567c2eba3be94d72be0824a5f4a6338c7310d188101c73",
+      "output": "photos/photo1.webp",
+      "bytes": 80752
+    },
+    "photos/photo10.jpg": {
+      "sha256": "92fb55445f85c40efe7ac59dde115de8a43a39f005fdeca4c0056011b0c053ef",
+      "output": "photos/photo10.webp",
+      "bytes": 116846
+    },
+    "photos/photo11.jpg": {
+      "sha256": "e6afe3b724f54ccfbf4d1b9b122d22ddcf78f12d8d61764af20ac76a29ad27a1",
+      "output": "photos/photo11.webp",
+      "bytes": 131964
+    },
+    "photos/photo12.jpg": {
+      "sha256": "15f192d3d17d60f0567e6bd7f89862aa48419515c7059b1b149d4cbb9bf3ad5e",
+      "output": "photos/photo12.webp",
+      "bytes": 249606
+    },
+    "photos/photo13.jpg": {
+      "sha256": "0f717b923aa02590ce86ce7bc212a28fde7b9d67d48f2f9f0a98bf924cca074a",
+      "output": "photos/photo13.webp",
+      "bytes": 133338
+    },
+    "photos/photo14.jpg": {
+      "sha256": "79d9864e3880bf2fd0b9929c1500c33ef05f26ad85448aa61d6e322c877e5e32",
+      "output": "photos/photo14.webp",
+      "bytes": 396344
+    },
+    "photos/photo15.jpg": {
+      "sha256": "35d5c6ce99d110587d198e1fd04d19bd5564c294790033da6dc133fd78596b58",
+      "output": "photos/photo15.webp",
+      "bytes": 649248
+    },
+    "photos/photo16.jpg": {
+      "sha256": "0baf7d1058d6043335cd0d7c49a6c8d2ff3259de823ed3eead4a908a2a7c2723",
+      "output": "photos/photo16.webp",
+      "bytes": 481474
+    },
+    "photos/photo17.jpg": {
+      "sha256": "ccf4ab55941438a27c0de02efa60e365e0533d223a98f7d61f136f98068f9184",
+      "output": "photos/photo17.webp",
+      "bytes": 574838
+    },
+    "photos/photo18.jpg": {
+      "sha256": "d65a6184828b7cfbb737fe19d32f25c8e7ac2ada133ada1aa8866729b5ed5904",
+      "output": "photos/photo18.webp",
+      "bytes": 139196
+    },
+    "photos/photo2.jpeg": {
+      "sha256": "9a98435270752af134d4a96ba16a88f5e91fe6d55380ea5bbb151f11332e99e1",
+      "output": "photos/photo2.webp",
+      "bytes": 35134
+    },
+    "photos/photo3.jpg": {
+      "sha256": "ca1307e7aa7758c3e7610a8d131a2a127bed5d3a7b6533b755be4e4ba964f189",
+      "output": "photos/photo3.webp",
+      "bytes": 121384
+    },
+    "photos/photo4.jpg": {
+      "sha256": "c649fdcdfb58b88fecf4335e59eea161bc294b8141d5c0c11830e0e5d7b7741b",
+      "output": "photos/photo4.webp",
+      "bytes": 51796
+    },
+    "photos/photo5.jpg": {
+      "sha256": "53d703088da50166259c804cf59102d5abeab9442d6ee3e0b602652195c9bd43",
+      "output": "photos/photo5.webp",
+      "bytes": 400608
+    },
+    "photos/photo6.jpeg": {
+      "sha256": "a0641578aca3a56675555d5ab9c9356d1d90c3942c413559d1f774c96843697b",
+      "output": "photos/photo6.webp",
+      "bytes": 110974
+    },
+    "photos/photo7.jpg": {
+      "sha256": "2c27aae043d4ae8635065d3594608629641fd767a232aaf96b6974ad2e27b8bd",
+      "output": "photos/photo7.webp",
+      "bytes": 203706
+    },
+    "photos/photo8.jpg": {
+      "sha256": "a3093a47c65216f8f3ee8fd8edcef77286b8c1985be9ea058943678f9130aac7",
+      "output": "photos/photo8.webp",
+      "bytes": 209208
+    },
+    "photos/photo9.jpg": {
+      "sha256": "9ab79f434b579849599c77e560ee68b5fe4fae1793742ff755594a70cf27b525",
+      "output": "photos/photo9.webp",
+      "bytes": 221952
+    },
+    "timelinephotos/Amiphoria.png": {
+      "sha256": "6a125704212b4528457c4be23c1dfcd66fe324e5f14dc02a44642bc5f5ca0568",
+      "output": "timelinephotos/Amiphoria.webp",
+      "bytes": 90200
+    },
+    "timelinephotos/Amity.jpg": {
+      "sha256": "47146a4ef4d9dc8e86b90538f855e44a779d98f1def130e18e4933f1b76dbc0a",
+      "output": "timelinephotos/Amity.webp",
+      "bytes": 213026
+    },
+    "timelinephotos/Amity_University,_Kolkata.jpg": {
+      "sha256": "508ce3ca9d9f18ea8fae7890e177e8d7e25e85a9550a08be4b4827fe123772a8",
+      "output": "timelinephotos/Amity_University,_Kolkata.webp",
+      "bytes": 283872
+    },
+    "timelinephotos/KV-Kolkata.png": {
+      "sha256": "7281abbfa39cacf5971878c8ddf65194181161cbf607904a5f67a52cbaa424ce",
+      "output": "timelinephotos/KV-Kolkata.webp",
+      "bytes": 134458
+    },
+    "timelinephotos/KV1.jpg": {
+      "sha256": "9a4ef13e92965b3d8200ba65b19e0d8d13e7241aad5d51970f862f9aa2a723e8",
+      "output": "timelinephotos/KV1.webp",
+      "bytes": 92406
+    },
+    "timelinephotos/KV1Grad.png": {
+      "sha256": "48433b1aceafb9c85667bd8eefd8dd782789bf1cc5d5ca8423cb96117cb2ec7f",
+      "output": "timelinephotos/KV1Grad.webp",
+      "bytes": 62870
+    },
+    "timelinephotos/KV2.jpg": {
+      "sha256": "64ad3fd487f679d09bc388177d11e17eba5d181eb0f97254628f216c7c726370",
+      "output": "timelinephotos/KV2.webp",
+      "bytes": 118256
+    },
+    "wallpaper.mp4": {
+      "sha256": "6ee9c714b9c9c840065d538b05cbcdc9db954513c8bda176074a745b498088f4",
+      "output": "wallpaper.mp4",
+      "bytes": 557292
+    }
+  }
+}

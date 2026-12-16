@@ -1,15 +1,15 @@
-import pcIcon from '@/assets/icons/pc.ico';
-import musicIcon from '@/assets/icons/music.ico';
-import picturesIcon from '@/assets/icons/pictures 2.ico';
-import internetIcon from '@/assets/icons/internet.ico';
-import githubIcon from '@/assets/icons/github.ico';
-import emailIcon from '@/assets/icons/email.ico';
-import controlPanelIcon from '@/assets/icons/control panel.ico';
-import userIcon from '@/assets/icons/account.ico';
-import favouriteIcon from '@/assets/icons/favorites.ico';
-import timelineIcon from '@/assets/icons/archive 2.ico';
-import notesIcon from '@/assets/icons/notes.ico';
-import scriptIcon from '@/assets/icons/script.ico';
+import pcIcon from '@/assets/icons/pc.svg';
+import musicIcon from '@/assets/icons/music.svg';
+import picturesIcon from '@/assets/icons/pictures 2.svg';
+import internetIcon from '@/assets/icons/internet.svg';
+import githubIcon from '@/assets/icons/github.svg';
+import emailIcon from '@/assets/icons/email.svg';
+import controlPanelIcon from '@/assets/icons/control panel.svg';
+import userIcon from '@/assets/icons/account.svg';
+import favouriteIcon from '@/assets/icons/favorites.svg';
+import timelineIcon from '@/assets/icons/archive 2.svg';
+import notesIcon from '@/assets/icons/notes.svg';
+import scriptIcon from '@/assets/icons/script.svg';
 
 export const appRegistry = {
   fileExplorer: {
@@ -20,7 +20,6 @@ export const appRegistry = {
     defaultSize: { w: 980, h: 620 },
     pinToDesktop: true,
     pinToTaskbar: true,
-    bootDelayMs: 350,
     bootMessage: 'Mounting drives…',
   },
   musicPlayer: {
@@ -31,7 +30,6 @@ export const appRegistry = {
     defaultSize: { w: 900, h: 620 },
     pinToDesktop: true,
     pinToTaskbar: true,
-    bootDelayMs: 600,
     bootMessage: 'Loading audio engine…',
   },
   photos: {
@@ -41,7 +39,6 @@ export const appRegistry = {
     component: () => import('@/components/apps/Photos.vue'),
     defaultSize: { w: 1000, h: 680 },
     pinToDesktop: true,
-    bootDelayMs: 400,
     bootMessage: 'Indexing photo library…',
   },
   browser: {
@@ -52,7 +49,6 @@ export const appRegistry = {
     defaultSize: { w: 1080, h: 720 },
     pinToDesktop: true,
     pinToTaskbar: true,
-    bootDelayMs: 300,
     bootMessage: 'Initializing renderer…',
   },
   resume: {
@@ -62,7 +58,6 @@ export const appRegistry = {
     component: () => import('@/components/apps/ResumeViewer.vue'),
     defaultSize: { w: 900, h: 720 },
     pinToDesktop: true,
-    bootDelayMs: 400,
     bootMessage: 'Loading document…',
   },
   github: {
@@ -72,7 +67,6 @@ export const appRegistry = {
     component: () => import('@/components/apps/Github.vue'),
     defaultSize: { w: 920, h: 680 },
     pinToDesktop: true,
-    bootDelayMs: 350,
     bootMessage: 'Connecting to github.com…',
   },
   certificates: {
@@ -82,7 +76,6 @@ export const appRegistry = {
     component: () => import('@/components/apps/Certificates.vue'),
     defaultSize: { w: 980, h: 660 },
     pinToDesktop: true,
-    bootDelayMs: 350,
     bootMessage: 'Reading credentials…',
   },
   timeline: {
@@ -92,7 +85,6 @@ export const appRegistry = {
     component: () => import('@/components/apps/Timeline.vue'),
     defaultSize: { w: 1000, h: 660 },
     pinToDesktop: true,
-    bootDelayMs: 350,
     bootMessage: 'Loading history…',
   },
   email: {
@@ -102,7 +94,6 @@ export const appRegistry = {
     component: () => import('@/components/apps/Email.vue'),
     defaultSize: { w: 800, h: 600 },
     pinToDesktop: true,
-    bootDelayMs: 250,
     bootMessage: 'Loading composer…',
   },
   settings: {
@@ -112,7 +103,6 @@ export const appRegistry = {
     component: () => import('@/components/apps/Settings.vue'),
     defaultSize: { w: 980, h: 640 },
     pinToDesktop: true,
-    bootDelayMs: 300,
     bootMessage: 'Loading preferences…',
   },
   terminal: {
@@ -122,7 +112,6 @@ export const appRegistry = {
     component: () => import('@/components/apps/Terminal.vue'),
     defaultSize: { w: 760, h: 480 },
     pinToTaskbar: true,
-    bootDelayMs: 200,
     bootMessage: 'Initializing shell…',
   },
   about: {
@@ -131,10 +120,19 @@ export const appRegistry = {
     icon: notesIcon,
     component: () => import('@/components/apps/About.vue'),
     defaultSize: { w: 720, h: 520 },
-    bootDelayMs: 250,
     bootMessage: 'Reading system info…',
   },
 };
 
 export const desktopApps = Object.values(appRegistry).filter((a) => a.pinToDesktop);
+// Apps whose code chunk has been fetched and evaluated (boot preloads the pinned ones).
+export const loadedApps = new Set();
+
+/** Fetch and evaluate an app's code once; later opens skip the window's loading screen. */
+export async function loadApp(app) {
+  const mod = await app.component();
+  loadedApps.add(app.id);
+  return mod;
+}
+
 export const taskbarPinned = Object.values(appRegistry).filter((a) => a.pinToTaskbar);

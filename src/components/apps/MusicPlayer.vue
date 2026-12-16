@@ -37,46 +37,25 @@
       </div>
       <div class="btns">
         <button class="ctrl" @click="toggleShuffle" :class="{ on: shuffle }" aria-label="Shuffle">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-            <path d="M16 4l4 4-4 4" /><path d="M20 8H6.5a4 4 0 0 0-3.5 6" />
-            <path d="M16 20l4-4-4-4" /><path d="M20 16h-4a4 4 0 0 1-3.5-2" />
-          </svg>
+          <UiIcon name="shuffle" :size="18" />
         </button>
         <button class="ctrl" @click="prev" aria-label="Previous">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-            <path d="M6 5h2v14H6zM20 5v14L8 12z" />
-          </svg>
+          <UiIcon name="previous" :size="22" />
         </button>
         <button class="ctrl big" @click="playPause" :aria-label="isPlaying ? 'Pause' : 'Play'">
-          <svg v-if="!isPlaying" viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
-            <path d="M7 4l13 8L7 20z" />
-          </svg>
-          <svg v-else viewBox="0 0 24 24" width="28" height="28" fill="currentColor">
-            <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
-          </svg>
+          <UiIcon :name="isPlaying ? 'pause' : 'play'" :size="28" />
         </button>
         <button class="ctrl" @click="next" aria-label="Next">
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
-            <path d="M4 5l12 7-12 7zM16 5h2v14h-2z" />
-          </svg>
+          <UiIcon name="next" :size="22" />
         </button>
         <button class="ctrl" @click="toggleRepeat" :class="{ on: repeat !== 'none' }" aria-label="Repeat">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
-            <path d="M17 1l4 4-4 4" /><path d="M3 11V9a4 4 0 0 1 4-4h14" />
-            <path d="M7 23l-4-4 4-4" /><path d="M21 13v2a4 4 0 0 1-4 4H3" />
-          </svg>
-          <span v-if="repeat === 'one'" class="repeat-one">1</span>
+          <UiIcon :name="repeat === 'one' ? 'repeat-one' : 'repeat'" :size="18" />
         </button>
       </div>
 
       <div class="vol-row">
         <button class="ctrl small" @click="toggleMute" aria-label="Mute">
-          <svg v-if="!muted" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-            <path d="M3 9h4l5-5v16l-5-5H3V9z" />
-          </svg>
-          <svg v-else viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-            <path d="M3 9h4l5-5v16l-5-5H3V9zm17 1.4L18.6 9 17 10.6 15.4 9 14 10.4l1.6 1.6L14 13.6 15.4 15l1.6-1.6L18.6 15l1.4-1.4-1.6-1.6z" />
-          </svg>
+          <UiIcon :name="muted ? 'volume-mute' : 'volume-high'" :size="16" />
         </button>
         <input
           type="range"
@@ -123,6 +102,7 @@
 
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import UiIcon from '@/components/os/UiIcon.vue';
 import { useOsStore } from '@/stores/os';
 
 import ElectronicFutureBeats from '@/assets/music/electronic-future-beats-117997.mp3';
@@ -551,20 +531,6 @@ onBeforeUnmount(() => {
   transform: translateY(-1px);
 }
 .ctrl.small { width: 28px; height: 28px; }
-.repeat-one {
-  position: absolute;
-  bottom: 2px;
-  right: 2px;
-  font-size: 9px;
-  font-weight: 700;
-  background: var(--accent);
-  color: white;
-  border-radius: 50%;
-  width: 12px;
-  height: 12px;
-  display: grid;
-  place-items: center;
-}
 
 .vol-row {
   display: flex;

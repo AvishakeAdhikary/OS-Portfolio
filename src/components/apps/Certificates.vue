@@ -3,10 +3,7 @@
     <div class="toolbar">
       <div class="title">Certificates · {{ filteredCerts.length }} of {{ certs.length }}</div>
       <div class="search">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6">
-          <circle cx="10.5" cy="10.5" r="6" />
-          <path d="M15 15l5 5" stroke-linecap="round" />
-        </svg>
+        <UiIcon name="search" :size="14" />
         <input v-model="q" placeholder="Filter certificates…" />
       </div>
     </div>
@@ -35,8 +32,9 @@
 
 <script setup>
 import { computed, ref } from 'vue';
+import UiIcon from '@/components/os/UiIcon.vue';
 
-const certModules = import.meta.glob('/src/assets/cetificates/*.{jpg,jpeg,png}', {
+const certModules = import.meta.glob('/src/assets/cetificates/*.webp', {
   eager: true,
   query: '?url',
   import: 'default',

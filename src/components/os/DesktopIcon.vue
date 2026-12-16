@@ -82,8 +82,8 @@ onBeforeUnmount(() => clearTimeout(tapTimer.value));
 }
 .desktop-icon:hover { background: rgba(255, 255, 255, 0.08); }
 .desktop-icon.selected {
-  background: rgba(108, 140, 255, 0.25);
-  outline: 1px solid rgba(108, 140, 255, 0.55);
+  background: color-mix(in oklab, var(--accent) 25%, transparent);
+  outline: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
 }
 .desktop-icon:active { transform: scale(0.97); }
 .desktop-icon img {

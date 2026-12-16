@@ -1,3 +1,5 @@
+<p align="center"><img src=".github/banner.svg" alt="OS-Portfolio: A desktop-OS-style portfolio: boot it, sign in, and open every app in the browser." width="100%"></p>
+
 # Avishake OS — Portfolio
 
 An interactive, desktop‑OS‑style portfolio. Boots like a real OS, has a lock and login screen, a working window manager, a virtual file system with routes, draggable / resizable / minimizable windows, a music player with a live audio visualizer, a terminal, a settings app with theme and accent customization — and a lot more.
@@ -47,7 +49,9 @@ src/
                                Wallpaper, ContextMenu, NotificationCenter,
                                DesktopIcon
     apps/                   ── one Vue file per application
-  assets/                   ── icons, photos, music, css
+  assets/                   ── generated media (see Media) and css
+media/                      ── originals + optimize.mjs
+tests/                      ── Playwright suites
 ```
 
 ## License

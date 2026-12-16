@@ -2,10 +2,7 @@
   <div class="spotlight-backdrop" @mousedown.self="close" @click.self="close">
     <div class="spotlight glass" @click.stop @mousedown.stop>
       <div class="search">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6">
-          <circle cx="10.5" cy="10.5" r="6" />
-          <path d="M15 15l5 5" stroke-linecap="round" />
-        </svg>
+        <UiIcon name="search" :size="18" />
         <input
           ref="inputEl"
           v-model="q"
@@ -59,6 +56,7 @@
 
 <script setup>
 import { computed, nextTick, onMounted, onBeforeUnmount, ref, watch } from 'vue';
+import UiIcon from './UiIcon.vue';
 import { useOsStore } from '@/stores/os';
 import { useWindowsStore } from '@/stores/windows';
 import { useFsStore } from '@/stores/fs';

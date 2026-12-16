@@ -3,7 +3,7 @@
     <div class="bar">
       <div class="info">
         <strong>Avishake_Adhikary_Resume.pdf</strong>
-        <span>PDF · 1 page</span>
+        <span>PDF</span>
       </div>
       <div class="actions">
         <a class="btn" :href="pdf" target="_blank" rel="noopener">Open in new tab</a>

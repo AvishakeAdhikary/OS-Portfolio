@@ -1,5 +1,5 @@
 import wallpaperVideo from '@/assets/wallpaper.mp4';
-import lockscreenImg from '@/assets/lockscreen.jpg';
+import lockscreenImg from '@/assets/lockscreen.webp';
 
 export const wallpapers = [
   {
@@ -7,7 +7,7 @@ export const wallpapers = [
     label: 'Aurora',
     style: {
       background:
-        'radial-gradient(80% 60% at 20% 30%, rgba(108, 140, 255, 0.55) 0%, transparent 60%),' +
+        'radial-gradient(80% 60% at 20% 30%, color-mix(in oklab, var(--accent) 55%, transparent) 0%, transparent 60%),' +
         'radial-gradient(70% 60% at 80% 70%, rgba(157, 93, 255, 0.5) 0%, transparent 60%),' +
         'radial-gradient(100% 80% at 50% 100%, rgba(60, 200, 220, 0.35) 0%, transparent 65%),' +
         'linear-gradient(180deg, #0a0d1c 0%, #060814 100%)',

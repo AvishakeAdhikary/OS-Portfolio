@@ -1,24 +1,24 @@
 import { defineStore } from 'pinia';
 import { reactive } from 'vue';
 
-import driveOsIcon from '@/assets/icons/drive os.ico';
-import driveIcon from '@/assets/icons/drive.ico';
-import usbIcon from '@/assets/icons/usb 1.ico';
-import folderIcon from '@/assets/icons/folder 1.ico';
-import folderAltIcon from '@/assets/icons/folder 2.ico';
-import documentsIcon from '@/assets/icons/documents.ico';
-import downloadsIcon from '@/assets/icons/downloads.ico';
-import musicIcon from '@/assets/icons/music.ico';
-import picturesIcon from '@/assets/icons/pictures 2.ico';
-import videoIcon from '@/assets/icons/video.ico';
-import desktopIcon from '@/assets/icons/desktop.ico';
-import fileIcon from '@/assets/icons/file 2.ico';
-import scriptIcon from '@/assets/icons/script.ico';
-import gameIcon from '@/assets/icons/games.ico';
-import notesIcon from '@/assets/icons/notes.ico';
-import favouriteIcon from '@/assets/icons/favorites.ico';
-import githubIcon from '@/assets/icons/github.ico';
-import internetIcon from '@/assets/icons/internet.ico';
+import driveOsIcon from '@/assets/icons/drive os.svg';
+import driveIcon from '@/assets/icons/drive.svg';
+import usbIcon from '@/assets/icons/usb 1.svg';
+import folderIcon from '@/assets/icons/folder 1.svg';
+import folderAltIcon from '@/assets/icons/folder 2.svg';
+import documentsIcon from '@/assets/icons/documents.svg';
+import downloadsIcon from '@/assets/icons/downloads.svg';
+import musicIcon from '@/assets/icons/music.svg';
+import picturesIcon from '@/assets/icons/pictures 2.svg';
+import videoIcon from '@/assets/icons/video.svg';
+import desktopIcon from '@/assets/icons/desktop.svg';
+import fileIcon from '@/assets/icons/file 2.svg';
+import scriptIcon from '@/assets/icons/script.svg';
+import gameIcon from '@/assets/icons/games.svg';
+import notesIcon from '@/assets/icons/notes.svg';
+import favouriteIcon from '@/assets/icons/favorites.svg';
+import githubIcon from '@/assets/icons/github.svg';
+import internetIcon from '@/assets/icons/internet.svg';
 
 export const FS_ICONS = {
   folder: folderIcon,

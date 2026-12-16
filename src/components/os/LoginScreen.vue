@@ -4,8 +4,8 @@
     <div class="login-veil"></div>
 
     <div class="login-card" :class="{ shake: shaking }">
-      <img :src="avatar" alt="Avishake Adhikary" class="avatar" />
-      <div class="user-name">Avishake Adhikary</div>
+      <img :src="avatar" :alt="name" class="avatar" />
+      <div class="user-name">{{ name }}</div>
       <div class="user-handle">avishake@portfolio</div>
 
       <form class="login-form" @submit.prevent="submit">
@@ -52,12 +52,12 @@
 </template>
 
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue';
+import { computed, nextTick, onMounted, reactive, ref } from 'vue';
+import { name } from '@/knowledge';
 import { useOsStore } from '@/stores/os';
-import bg from '@/assets/lockscreen.jpg';
-import avatar from '@/assets/AvishakeAdhikaryDP.png';
+import bg from '@/assets/lockscreen.webp';
+import avatar from '@/assets/AvishakeAdhikaryDP.webp';
 
-const VALID_PIN = '2026';
 
 const emit = defineEmits(['signin']);
 const osStore = useOsStore();
@@ -67,6 +67,8 @@ const checking = ref(false);
 const errored = ref(false);
 const shaking = ref(false);
 const attempts = ref(0);
+// The PIN is the current year, read from the OS clock (never a hard-coded year).
+const validPin = computed(() => String(osStore.now.getFullYear()));
 
 function setRef(el, i) {
   refs[i] = el;
@@ -74,7 +76,8 @@ function setRef(el, i) {
 
 function clearPin() {
   for (let i = 0; i < 4; i++) pin[i] = '';
-  refs[0]?.focus();
+  // The inputs are disabled while a PIN is checked; focus once the re-render enables them.
+  nextTick(() => refs[0]?.focus());
 }
 
 function onInput(i, e) {
@@ -103,7 +106,7 @@ async function submit() {
   }
   checking.value = true;
   await new Promise((r) => setTimeout(r, 420));
-  if (v === VALID_PIN) {
+  if (v === validPin.value) {
     osStore.signIn({ guest: false });
     emit('signin');
   } else {
@@ -130,7 +133,7 @@ async function guest() {
 }
 
 const hintOverride = ref('');
-const hint = computed(() => hintOverride.value || 'Enter PIN to sign in — try 2026, or click Skip for Guest');
+const hint = computed(() => hintOverride.value || `Enter PIN to sign in — try ${validPin.value}, or click Skip for Guest`);
 
 const time = computed(() =>
   osStore.now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -162,7 +165,7 @@ onMounted(() => {
 .login-veil {
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 30%, rgba(108, 140, 255, 0.18), rgba(0, 0, 0, 0.5));
+  background: radial-gradient(circle at 50% 30%, color-mix(in oklab, var(--accent) 18%, transparent), rgba(0, 0, 0, 0.5));
 }
 
 .login-card {
@@ -231,7 +234,7 @@ onMounted(() => {
   outline: none;
   transition: border-color 0.2s, background 0.2s, transform 0.2s;
 }
-.pin.filled { background: rgba(108, 140, 255, 0.25); }
+.pin.filled { background: color-mix(in oklab, var(--accent) 25%, transparent); }
 .pin:focus {
   border-color: var(--accent);
   background: rgba(255, 255, 255, 0.16);
